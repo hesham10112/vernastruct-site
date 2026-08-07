@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VC-08 — Seismic Equivalent Lateral Force + Adobe Wall In-Plane Checks — VernaStruct Verification Manual</title>
+<link rel="icon" type="image/png" href="../assets/icon.png">
+<style>
+:root{--bg:#1a202c;--panel:#232b3b;--ink:#e8e6e1;--dim:#9aa3b2;
+      --brick:#c4945a;--key:#e8c478;--line:#33405a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.65 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:32px 22px 64px}
+a{color:var(--key);text-decoration:none} a:hover{text-decoration:underline}
+h1{font-size:1.7rem;color:var(--key);letter-spacing:-.01em;line-height:1.3}
+h2{font-size:1.25rem;color:var(--brick);margin-top:2em}
+h3{font-size:1.05rem;color:var(--ink)}
+strong{color:var(--ink)}
+p,li{color:var(--dim)}
+code{background:var(--panel);border:1px solid var(--line);border-radius:4px;
+  padding:.08em .35em;font-size:.9em;color:var(--key)}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  padding:14px 16px;overflow-x:auto}
+pre code{background:none;border:none;padding:0;color:var(--ink)}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.92em}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left}
+th{background:var(--panel);color:var(--key)}
+td{color:var(--dim)} td strong{color:var(--ink)}
+hr{border:none;border-top:1px solid var(--line);margin:2em 0}
+.topbar{display:flex;align-items:center;gap:12px;margin-bottom:26px;
+  padding-bottom:18px;border-bottom:1px solid var(--line)}
+.topbar img{width:40px;height:40px;border-radius:9px}
+.topbar .t{font-weight:700;color:var(--ink)}
+.topbar .s{color:var(--dim);font-size:.85rem}
+.topbar a.home{margin-left:auto;font-size:.9rem}
+blockquote{border-left:3px solid var(--brick);margin:1em 0;
+  padding:.2em 1em;color:var(--dim)}
+</style></head><body><div class="wrap">
+<div class="topbar">
+  <img src="../assets/icon.png" alt="VernaStruct">
+  <div><div class="t">VernaStruct</div>
+  <div class="s">Verification Manual</div></div>
+  <a class="home" href="index.html">Manual index</a>
+  <a class="home" href="../index.html">vernastruct.com</a>
+</div>
+<h1>VC-08 — Seismic Equivalent Lateral Force + Adobe Wall In-Plane Checks</h1>
+<p><strong>Module:</strong> <code>vernastruct.analysis.seismic</code>, <code>vernastruct.analysis.lateral</code>,
+in-plane checks in <code>modules.walls.service</code>.
+<strong>Code basis:</strong> ASCE 7-16 §11.4 (site class D coefficients), §12.8 (ELF),
+§12.11.1 (out-of-plane wall force); R = 1.5 (ordinary plain masonry,
+Table 12.2-1); SBC 902-2024 §705.2 (75% heritage reduction, applied by the
+walls service); rigid-body overturning FS ≥ 1.5.
+<strong>Status:</strong> ✅ PASS — software matches hand calculation exactly.</p>
+<hr>
+<h2>1. Problem statement</h2>
+<p>Single-storey adobe building: seismic base shear, its distribution to one
+bearing wall, that wall's in-plane shear and overturning checks, and the
+out-of-plane seismic wall force.</p>
+<table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Symbol</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mapped short-period acceleration</td>
+<td>SS</td>
+<td>0.40 g</td>
+</tr>
+<tr>
+<td>Mapped 1-s acceleration</td>
+<td>S1</td>
+<td>0.15 g</td>
+</tr>
+<tr>
+<td>Site class</td>
+<td>—</td>
+<td>D</td>
+</tr>
+<tr>
+<td>Response modification</td>
+<td>R</td>
+<td>1.5 (unreinforced masonry)</td>
+</tr>
+<tr>
+<td>Importance factor</td>
+<td>Ie</td>
+<td>1.0</td>
+</tr>
+<tr>
+<td>Building seismic weight</td>
+<td>W</td>
+<td>60 t</td>
+</tr>
+<tr>
+<td>Building height</td>
+<td>hn</td>
+<td>4.0 m (wall force applied at h = 3.0 m)</td>
+</tr>
+<tr>
+<td>Wall under check</td>
+<td>—</td>
+<td>mud brick, L = 4.0 m, h = 3.0 m, t = 0.55 m</td>
+</tr>
+<tr>
+<td>Σ length of parallel walls</td>
+<td>ΣL</td>
+<td>8.0 m</td>
+</tr>
+<tr>
+<td>Restoring weight (wall + roof share)</td>
+<td>W_r</td>
+<td>20 t</td>
+</tr>
+</tbody>
+</table>
+<h2>2. Hand calculation</h2>
+<p><strong>a) Design spectral parameters (site D, linear interpolation):</strong></p>
+<pre><code>Fa  = 1.6 + (0.40−0.25)/(0.50−0.25) × (1.4−1.6) = 1.48
+Fv  = 2.4 + (0.15−0.10)/(0.20−0.10) × (2.2−2.4) = 2.30
+SDS = ⅔ × 1.48 × 0.40 = 0.394667
+SD1 = ⅔ × 2.30 × 0.15 = 0.230000
+</code></pre>
+<p><strong>b) ELF base shear:</strong></p>
+<pre><code>Ta  = 0.0488 × 4.0^0.75 = 0.13803 s
+Cs  = SDS/(R/Ie) = 0.394667/1.5 = 0.263111
+cap : SD1/(Ta·R/Ie) = 0.230/0.207041 = 1.1109  (not governing)
+floor: max(0.044·SDS, 0.01) = 0.01737          (not governing)
+V   = Cs·W = 0.263111 × 60 = 15.7867 t
+</code></pre>
+<p><strong>c) Wall in-plane checks (walls service):</strong></p>
+<pre><code>V_wall   = V × L/ΣL = 15.7867 × 4/8    = 7.89333 t
+§705.2   : × 0.75 (adobe heritage)      = 5.92000 t design
+V_cap    = f_v,eff × L×t = 0.07 MPa × 2.2 m² = 154.0 kN = 15.6983 t
+util     = 5.92 / 15.6983               = 0.37711 → PASS
+M_ot = 5.92 × 3.0 = 17.76 t·m ; M_r = 20 × 4.0/2 = 40.0 t·m
+FS   = 40.0/17.76 = 2.25225 ≥ 1.5       → PASS
+</code></pre>
+<p>Without the roof tied to the wall (restoring = self-weight 6.6 t only):
+FS = 13.2/17.76 = <strong>0.743 → FAIL</strong> — the classic failure mode of un-tied
+adobe boxes, and why the recommendations engine points to ring beams.</p>
+<p><strong>d) Out-of-plane wall force (§12.11.1):</strong></p>
+<pre><code>w_wall = ρ g t = 1000 × 9.81 × 0.55 = 5.3955 kPa
+Fp = max(0.4·SDS·Ie, 0.1) × w_wall = 0.157867 × 5.3955 = 0.85177 kPa
+</code></pre>
+<h2>3. Results comparison</h2>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Hand calc</th>
+<th>Software</th>
+<th>Match</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SDS / SD1</td>
+<td>0.394667 / 0.230000</td>
+<td>same</td>
+<td>✅ exact</td>
+</tr>
+<tr>
+<td>Ta / Cs</td>
+<td>0.13803 s / 0.263111</td>
+<td>same</td>
+<td>✅ exact</td>
+</tr>
+<tr>
+<td>Base shear V</td>
+<td>15.7867 t</td>
+<td>15.7867 t</td>
+<td>✅ exact</td>
+</tr>
+<tr>
+<td>V_wall design (×0.75)</td>
+<td>5.92000 t</td>
+<td>5.92000 t</td>
+<td>✅ exact</td>
+</tr>
+<tr>
+<td>In-plane shear D/C</td>
+<td>0.37711</td>
+<td>0.37711</td>
+<td>✅ exact</td>
+</tr>
+<tr>
+<td>Overturning FS</td>
+<td>2.25225</td>
+<td>2.25225</td>
+<td>✅ exact</td>
+</tr>
+<tr>
+<td>Fp out-of-plane</td>
+<td>0.85177 kPa</td>
+<td>0.85177 kPa</td>
+<td>✅ exact</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Documented limitations:</strong> single-storey ELF only (no vertical distribution,
+no response spectrum); base shear distributed to walls by length (no
+diaphragm-stiffness torsion); site class D coefficients only; rigid-body
+overturning without uplift/rocking mechanics.</p>
+<h2>4. Reproducing this check</h2>
+<pre><code class="language-python">from vernastruct.analysis.seismic import base_shear_elf
+from vernastruct.analysis.lateral import distribute_base_shear_to_wall
+from vernastruct.modules.walls.models import WallInput
+from vernastruct.modules.walls.service import WallDesignService
+
+bs = base_shear_elf(W=60.0, hn_m=4.0, SS=0.40, S1=0.15)
+V_wall = distribute_base_shear_to_wall(bs.V, 4.0, 8.0)
+r = WallDesignService().design(WallInput(
+    length_m=4.0, height_m=3.0, thickness_m=0.55, material_id=&quot;mud_brick&quot;,
+    axial_load_ton_per_m=0.5, moisture_protection_provided=True,
+    inplane_shear_ton=V_wall, restoring_weight_ton=20.0,
+))
+assert r.ok
+</code></pre>
+<p>Pinned as
+<a href="../tests/test_verification_cases.py"><code>tests/test_verification_cases.py::test_vc08_seismic_elf</code></a>
+(plus module tests in <code>tests/test_lateral_analysis.py</code>).</p>
+<hr><p style="font-size:.85rem">Every case in this manual is pinned as an
+automated regression test that runs on every build — no future change can
+silently break a verified result. © 2026 Hesham Salama.</p>
+</div></body></html>

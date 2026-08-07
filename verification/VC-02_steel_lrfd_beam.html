@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VC-02 — Steel I-Beam: LRFD Bending, Shear, Deflection — VernaStruct Verification Manual</title>
+<link rel="icon" type="image/png" href="../assets/icon.png">
+<style>
+:root{--bg:#1a202c;--panel:#232b3b;--ink:#e8e6e1;--dim:#9aa3b2;
+      --brick:#c4945a;--key:#e8c478;--line:#33405a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.65 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:32px 22px 64px}
+a{color:var(--key);text-decoration:none} a:hover{text-decoration:underline}
+h1{font-size:1.7rem;color:var(--key);letter-spacing:-.01em;line-height:1.3}
+h2{font-size:1.25rem;color:var(--brick);margin-top:2em}
+h3{font-size:1.05rem;color:var(--ink)}
+strong{color:var(--ink)}
+p,li{color:var(--dim)}
+code{background:var(--panel);border:1px solid var(--line);border-radius:4px;
+  padding:.08em .35em;font-size:.9em;color:var(--key)}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  padding:14px 16px;overflow-x:auto}
+pre code{background:none;border:none;padding:0;color:var(--ink)}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.92em}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left}
+th{background:var(--panel);color:var(--key)}
+td{color:var(--dim)} td strong{color:var(--ink)}
+hr{border:none;border-top:1px solid var(--line);margin:2em 0}
+.topbar{display:flex;align-items:center;gap:12px;margin-bottom:26px;
+  padding-bottom:18px;border-bottom:1px solid var(--line)}
+.topbar img{width:40px;height:40px;border-radius:9px}
+.topbar .t{font-weight:700;color:var(--ink)}
+.topbar .s{color:var(--dim);font-size:.85rem}
+.topbar a.home{margin-left:auto;font-size:.9rem}
+blockquote{border-left:3px solid var(--brick);margin:1em 0;
+  padding:.2em 1em;color:var(--dim)}
+</style></head><body><div class="wrap">
+<div class="topbar">
+  <img src="../assets/icon.png" alt="VernaStruct">
+  <div><div class="t">VernaStruct</div>
+  <div class="s">Verification Manual</div></div>
+  <a class="home" href="index.html">Manual index</a>
+  <a class="home" href="../index.html">vernastruct.com</a>
+</div>
+<h1>VC-02 — Steel I-Beam: LRFD Bending, Shear, Deflection</h1>
+<p><strong>Module:</strong> <code>vernastruct.analysis.steel.check_steel_beam_lrfd</code>
+<strong>Code basis:</strong> AISC 360 LRFD / SBC 306 — compact section, no lateral-torsional buckling
+(assumes continuous lateral restraint by the roof deck); web shear area simplified as 0.55 × A.
+<strong>Status:</strong> ✅ PASS — software matches hand calculation exactly.</p>
+<hr>
+<h2>1. Problem statement</h2>
+<p>A simply-supported IPE200 steel main beam (S355) carries a traditional roof
+build-up over a tributary width, plus its own self-weight.</p>
+<table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Symbol</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Section</td>
+<td>—</td>
+<td>IPE200</td>
+</tr>
+<tr>
+<td>Cross-section area</td>
+<td>A</td>
+<td>28.5 cm² = 2.85e-3 m²</td>
+</tr>
+<tr>
+<td>Moment of inertia</td>
+<td>Ix</td>
+<td>1943 cm⁴ = 1.943e-5 m⁴</td>
+</tr>
+<tr>
+<td>Elastic section modulus</td>
+<td>Wx</td>
+<td>194.3 cm³ = 1.943e-4 m³</td>
+</tr>
+<tr>
+<td>Linear mass</td>
+<td>—</td>
+<td>22.4 kg/m</td>
+</tr>
+<tr>
+<td>Span</td>
+<td>L</td>
+<td>5.00 m</td>
+</tr>
+<tr>
+<td>Dead load (area)</td>
+<td>D</td>
+<td>0.20 t/m²</td>
+</tr>
+<tr>
+<td>Live load (area)</td>
+<td>L</td>
+<td>0.15 t/m²</td>
+</tr>
+<tr>
+<td>Tributary width</td>
+<td>s</td>
+<td>1.50 m</td>
+</tr>
+<tr>
+<td>Yield strength</td>
+<td>Fy</td>
+<td>355 MPa (S355)</td>
+</tr>
+<tr>
+<td>Modulus of elasticity</td>
+<td>E</td>
+<td>200 GPa</td>
+</tr>
+<tr>
+<td>Resistance factors</td>
+<td>φ_b, φ_v</td>
+<td>0.90, 0.90</td>
+</tr>
+<tr>
+<td>Load combination (ULS)</td>
+<td>—</td>
+<td>1.2D + 1.6L</td>
+</tr>
+<tr>
+<td>Deflection limit (SLS, total service load)</td>
+<td>—</td>
+<td>L / 360</td>
+</tr>
+</tbody>
+</table>
+<p>Unit convention: 1 tonne-force = 9.80665 kN (matches <code>core.units.TON_TO_KN</code>).</p>
+<h2>2. Hand calculation</h2>
+<p><strong>Line loads:</strong></p>
+<pre><code>sw        = 22.4 / 1000                              = 0.02240 t/m
+w_service = (D + L) s + sw = (0.20 + 0.15)(1.50) + 0.02240
+                                                     = 0.54740 t/m = 5.36816 kN/m
+wu        = (1.2D + 1.6L) s + 1.2 sw
+          = (1.2×0.20 + 1.6×0.15)(1.50) + 1.2×0.02240
+          = 0.72000 + 0.02688                        = 0.74688 t/m = 7.32439 kN/m
+</code></pre>
+<p><strong>Factored actions (simply-supported beam, UDL):</strong></p>
+<pre><code>Mu = wu L² / 8 = 7.32439 × 5.00² / 8 = 22.8887 kN·m  = 2.33400 t·m
+Vu = wu L / 2  = 7.32439 × 5.00 / 2  = 18.3110 kN    = 1.86720 t
+</code></pre>
+<p><strong>LRFD capacities:</strong></p>
+<pre><code>φMn = φ_b Fy Wx = 0.90 × 355e6 × 1.943e-4          = 62 078.85 N·m = 62.0789 kN·m
+Aw  = 0.55 A    = 0.55 × 2.85e-3                    = 1.5675e-3 m²
+φVn = φ_v (0.6 Fy) Aw = 0.90 × 0.6 × 355e6 × 1.5675e-3
+                                                    = 300 489.75 N = 300.490 kN
+</code></pre>
+<p><strong>Deflection (unfactored service load):</strong></p>
+<pre><code>δ = 5 w L⁴ / (384 E I)
+  = 5 × 5368.16 N/m × 5.00⁴ / (384 × 200e9 Pa × 1.943e-5 m⁴)
+  = 11.2419 mm
+
+limit = L / 360 = 5000 mm / 360 = 13.8889 mm
+</code></pre>
+<p><strong>Utilizations:</strong></p>
+<pre><code>bending    : 22.8887 / 62.0789 = 0.36871
+shear      : 18.3110 / 300.490 = 0.06094
+deflection : 11.2419 / 13.8889 = 0.80942   ← governs
+</code></pre>
+<h2>3. Results comparison</h2>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Hand calc</th>
+<th>Software (<code>check_steel_beam_lrfd</code>)</th>
+<th>Match</th>
+<th>Pass?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Service line load w</td>
+<td>0.54740 t/m</td>
+<td>0.54740 t/m</td>
+<td>✅ exact</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Factored line load wu</td>
+<td>0.74688 t/m</td>
+<td>0.74688 t/m</td>
+<td>✅ exact</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Factored moment Mu</td>
+<td>2.33400 t·m</td>
+<td>2.33400 t·m</td>
+<td>✅ exact</td>
+<td>≤ φMn → <strong>PASS</strong></td>
+</tr>
+<tr>
+<td>Factored shear Vu</td>
+<td>1.86720 t</td>
+<td>1.86720 t</td>
+<td>✅ exact</td>
+<td>≤ φVn → <strong>PASS</strong></td>
+</tr>
+<tr>
+<td>Moment capacity φMn</td>
+<td>62.0789 kN·m</td>
+<td>62.0789 kN·m</td>
+<td>✅ exact</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Shear capacity φVn</td>
+<td>300.490 kN</td>
+<td>300.490 kN</td>
+<td>✅ exact</td>
+<td>—</td>
+</tr>
+<tr>
+<td>SLS deflection δ</td>
+<td>11.2419 mm</td>
+<td>11.2419 mm</td>
+<td>✅ exact</td>
+<td>≤ 13.8889 → <strong>PASS</strong></td>
+</tr>
+</tbody>
+</table>
+<p>All three limit-state checks pass. Deflection governs at 81% utilization —
+the expected behaviour for slender IPE sections at L/360, and a useful sanity
+check that serviceability, not strength, controls this configuration.</p>
+<p><strong>Documented limitation:</strong> the module assumes a compact, laterally restrained
+section — no lateral-torsional buckling check (roadmap task 1.5) and no
+web-slenderness classification. The report output states this assumption.</p>
+<h2>4. Reproducing this check</h2>
+<pre><code class="language-python">from vernastruct.core.sections import SteelSection
+from vernastruct.analysis.steel import check_steel_beam_lrfd
+
+ipe200 = SteelSection(
+    id=&quot;IPE200&quot;, family=&quot;IPE&quot;,
+    display_name_en=&quot;IPE200&quot;, display_name_ar=&quot;IPE200&quot;,
+    A=0.00285, Ix=1.943e-5, Wx=1.943e-4,
+    h_mm=200, b_mm=100, mass_kg_m=22.4,
+)
+
+result = check_steel_beam_lrfd(
+    section=ipe200,
+    span_m=5.0,
+    D_ton_per_m2=0.20,
+    L_ton_per_m2=0.15,
+    tributary_width_m=1.5,
+    Fy_MPa=355.0,
+)
+assert result.ok
+</code></pre>
+<p>This exact case is pinned as an automated regression test in
+<a href="../tests/test_verification_cases.py"><code>tests/test_verification_cases.py::test_vc02_steel_lrfd_beam</code></a> —
+if any future code change alters these numbers, the test suite will fail.</p>
+<hr><p style="font-size:.85rem">Every case in this manual is pinned as an
+automated regression test that runs on every build — no future change can
+silently break a verified result. © 2026 Hesham Salama.</p>
+</div></body></html>

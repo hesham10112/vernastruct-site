@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VC-04 — Pad Footing: Meyerhof Effective Width, Bearing, Elastic Settlement — VernaStruct Verification Manual</title>
+<link rel="icon" type="image/png" href="../assets/icon.png">
+<style>
+:root{--bg:#1a202c;--panel:#232b3b;--ink:#e8e6e1;--dim:#9aa3b2;
+      --brick:#c4945a;--key:#e8c478;--line:#33405a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.65 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:32px 22px 64px}
+a{color:var(--key);text-decoration:none} a:hover{text-decoration:underline}
+h1{font-size:1.7rem;color:var(--key);letter-spacing:-.01em;line-height:1.3}
+h2{font-size:1.25rem;color:var(--brick);margin-top:2em}
+h3{font-size:1.05rem;color:var(--ink)}
+strong{color:var(--ink)}
+p,li{color:var(--dim)}
+code{background:var(--panel);border:1px solid var(--line);border-radius:4px;
+  padding:.08em .35em;font-size:.9em;color:var(--key)}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  padding:14px 16px;overflow-x:auto}
+pre code{background:none;border:none;padding:0;color:var(--ink)}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.92em}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left}
+th{background:var(--panel);color:var(--key)}
+td{color:var(--dim)} td strong{color:var(--ink)}
+hr{border:none;border-top:1px solid var(--line);margin:2em 0}
+.topbar{display:flex;align-items:center;gap:12px;margin-bottom:26px;
+  padding-bottom:18px;border-bottom:1px solid var(--line)}
+.topbar img{width:40px;height:40px;border-radius:9px}
+.topbar .t{font-weight:700;color:var(--ink)}
+.topbar .s{color:var(--dim);font-size:.85rem}
+.topbar a.home{margin-left:auto;font-size:.9rem}
+blockquote{border-left:3px solid var(--brick);margin:1em 0;
+  padding:.2em 1em;color:var(--dim)}
+</style></head><body><div class="wrap">
+<div class="topbar">
+  <img src="../assets/icon.png" alt="VernaStruct">
+  <div><div class="t">VernaStruct</div>
+  <div class="s">Verification Manual</div></div>
+  <a class="home" href="index.html">Manual index</a>
+  <a class="home" href="../index.html">vernastruct.com</a>
+</div>
+<h1>VC-04 — Pad Footing: Meyerhof Effective Width, Bearing, Elastic Settlement</h1>
+<p><strong>Module:</strong> <code>vernastruct.modules.foundations.service.FoundationDesignService</code>
+<strong>Code basis:</strong> Meyerhof's effective-area method for eccentric loading
+(B′ = B − 2e, kern limit e ≤ B/6); applied pressure vs presumptive allowable
+bearing pressure (FS = 3 already included in the soil library values);
+simplified elastic settlement Δ = q_net·B·Iw / E_s.
+<strong>Status:</strong> ✅ PASS — software matches hand calculation exactly <em>after fixing a
+defect this case uncovered (see §5)</em>.</p>
+<hr>
+<h2>1. Problem statement</h2>
+<p>A square pad footing under a heritage building column, on medium dense sand,
+carries a vertical service load with a moment (e.g. from roof eccentricity or
+lateral action), engaging Meyerhof's effective-width method.</p>
+<table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Symbol</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Footing type</td>
+<td>—</td>
+<td>Pad (isolated)</td>
+</tr>
+<tr>
+<td>Width</td>
+<td>B</td>
+<td>1.50 m</td>
+</tr>
+<tr>
+<td>Length</td>
+<td>L</td>
+<td>1.50 m</td>
+</tr>
+<tr>
+<td>Embedment depth</td>
+<td>Df</td>
+<td>0.80 m</td>
+</tr>
+<tr>
+<td>Soil</td>
+<td>—</td>
+<td>Medium Dense Sand (library)</td>
+</tr>
+<tr>
+<td>Allowable bearing pressure</td>
+<td>q_all</td>
+<td>200 kPa (presumptive, FS = 3)</td>
+</tr>
+<tr>
+<td>Soil modulus</td>
+<td>E_s</td>
+<td>35 MPa</td>
+</tr>
+<tr>
+<td>Vertical service load</td>
+<td>P</td>
+<td>25.0 t</td>
+</tr>
+<tr>
+<td>Moment</td>
+<td>M</td>
+<td>2.50 t·m</td>
+</tr>
+</tbody>
+</table>
+<p>Module conventions (documented, matched in the hand calc): tonne → kN with
+<strong>9.81</strong>; settlement influence factor <strong>Iw = 0.82</strong> (flexible rectangular);
+soil unit weight <strong>18 kN/m³</strong> for overburden relief; settlement computed on
+the <strong>full width B</strong> (not B′); settlement limit <strong>25 mm</strong> (heritage default);
+eccentricity assumed in the B direction only.</p>
+<h2>2. Hand calculation</h2>
+<p><strong>Eccentricity (kern check):</strong></p>
+<pre><code>e = M / P = 2.50 / 25.0 = 0.1000 m
+e_limit = B/6 = 1.50 / 6 = 0.2500 m → e within kern ✓ (no uplift)
+</code></pre>
+<p><strong>Bearing (Meyerhof effective area):</strong></p>
+<pre><code>B′ = B − 2e = 1.50 − 0.20 = 1.30 m ;  L′ = L = 1.50 m
+A′ = 1.30 × 1.50 = 1.95 m²
+P  = 25.0 × 9.81 = 245.25 kN
+q  = P / A′ = 245.25 / 1.95 = 125.7692 kPa
+util = 125.7692 / 200 = 0.62885   ← governs
+</code></pre>
+<p><strong>Elastic settlement:</strong></p>
+<pre><code>q_net = q − γ·Df = 125.7692 − 18 × 0.80 = 111.3692 kPa
+Δ = q_net × B × Iw / E_s = 111.3692 × 1.50 × 0.82 / 35 000 kPa
+  = 3.9138 mm ≤ 25 mm ✓
+</code></pre>
+<h2>3. Results comparison</h2>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Hand calc</th>
+<th>Software (<code>FoundationDesignService</code>)</th>
+<th>Match</th>
+<th>Pass?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Eccentricity e</td>
+<td>0.1000 m</td>
+<td>0.1000 m</td>
+<td>✅ exact</td>
+<td>≤ 0.25 → <strong>PASS</strong></td>
+</tr>
+<tr>
+<td>Applied pressure q</td>
+<td>125.7692 kPa</td>
+<td>125.7692 kPa</td>
+<td>✅ exact (after fix, §5)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Bearing utilization</td>
+<td>0.62885</td>
+<td>0.62885</td>
+<td>✅ exact</td>
+<td>≤ 1.0 → <strong>PASS</strong></td>
+</tr>
+<tr>
+<td>Settlement Δ</td>
+<td>3.9138 mm</td>
+<td>3.9138 mm</td>
+<td>✅ exact</td>
+<td>≤ 25 → <strong>PASS</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Bearing governs at 63% utilization — a sensible working level for a
+serviceably loaded heritage column footing.</p>
+<p><strong>Documented limitations:</strong> allowable pressure is presumptive (from the soil
+library, not computed from φ/c via the full Meyerhof N-factor equation);
+settlement is a one-layer elastic estimate; eccentricity in one direction
+only. Real projects require a geotechnical report — stated in the soil
+library header and the report disclaimer.</p>
+<h2>4. Reproducing this check</h2>
+<pre><code class="language-python">from vernastruct.modules.foundations.models import FoundationInput
+from vernastruct.modules.foundations.service import FoundationDesignService
+
+result = FoundationDesignService().design(FoundationInput(
+    type=&quot;pad&quot;, width_m=1.50, length_m=1.50, depth_m=0.80,
+    soil_id=&quot;medium_sand&quot;,
+    vertical_load_ton=25.0, moment_ton_m=2.50,
+))
+assert result.ok
+</code></pre>
+<p>Pinned as
+<a href="../tests/test_verification_cases.py"><code>tests/test_verification_cases.py::test_vc04_meyerhof_pad_footing</code></a>.</p>
+<h2>5. Defect found and fixed by this verification case</h2>
+<p>The first run of this hand calculation exposed a <strong>units defect</strong> in
+<code>foundations/service.py</code>, in the <strong>pad</strong> branch only: the applied pressure was
+computed as <code>(P [kN] × 1000) / A [m²]</code>, yielding <strong>Pa</strong>, but treated as
+<strong>kPa</strong> — overstating the applied bearing pressure by a factor of 1000
+(software reported q = 125 769 kPa against the correct 125.77 kPa). The error
+was in the conservative direction — any realistic pad footing would fail the
+bearing check — but it made the pad option unusable, and it dragged the
+settlement estimate up by the same factor. The strip branch was and is
+correct (kN/m ÷ m = kPa). Every pre-existing unit test used <code>type="strip"</code>,
+so the pad branch had never been numerically exercised.</p>
+<p><strong>Fix (2026-07-09):</strong> pad pressure corrected to <code>q = P [kN] / A′ [m²]</code> (kPa
+directly); all 73 tests pass and the exact-match comparison above is post-fix.</p>
+<p>Together with VC-03 (walls, 1000× in the opposite direction), this is the
+second units defect caught by the verification library in two consecutive
+cases — hand-calculation cross-checking is doing exactly the job the roadmap
+assigned to it.</p>
+<hr><p style="font-size:.85rem">Every case in this manual is pinned as an
+automated regression test that runs on every build — no future change can
+silently break a verified result. © 2026 Hesham Salama.</p>
+</div></body></html>

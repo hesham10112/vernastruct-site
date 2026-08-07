@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VC-17 — Steel Beam Bending, Shear & Classification per Eurocode 3 (EN 1993-1-1) — VernaStruct Verification Manual</title>
+<link rel="icon" type="image/png" href="../assets/icon.png">
+<style>
+:root{--bg:#1a202c;--panel:#232b3b;--ink:#e8e6e1;--dim:#9aa3b2;
+      --brick:#c4945a;--key:#e8c478;--line:#33405a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.65 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:32px 22px 64px}
+a{color:var(--key);text-decoration:none} a:hover{text-decoration:underline}
+h1{font-size:1.7rem;color:var(--key);letter-spacing:-.01em;line-height:1.3}
+h2{font-size:1.25rem;color:var(--brick);margin-top:2em}
+h3{font-size:1.05rem;color:var(--ink)}
+strong{color:var(--ink)}
+p,li{color:var(--dim)}
+code{background:var(--panel);border:1px solid var(--line);border-radius:4px;
+  padding:.08em .35em;font-size:.9em;color:var(--key)}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  padding:14px 16px;overflow-x:auto}
+pre code{background:none;border:none;padding:0;color:var(--ink)}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.92em}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left}
+th{background:var(--panel);color:var(--key)}
+td{color:var(--dim)} td strong{color:var(--ink)}
+hr{border:none;border-top:1px solid var(--line);margin:2em 0}
+.topbar{display:flex;align-items:center;gap:12px;margin-bottom:26px;
+  padding-bottom:18px;border-bottom:1px solid var(--line)}
+.topbar img{width:40px;height:40px;border-radius:9px}
+.topbar .t{font-weight:700;color:var(--ink)}
+.topbar .s{color:var(--dim);font-size:.85rem}
+.topbar a.home{margin-left:auto;font-size:.9rem}
+blockquote{border-left:3px solid var(--brick);margin:1em 0;
+  padding:.2em 1em;color:var(--dim)}
+</style></head><body><div class="wrap">
+<div class="topbar">
+  <img src="../assets/icon.png" alt="VernaStruct">
+  <div><div class="t">VernaStruct</div>
+  <div class="s">Verification Manual</div></div>
+  <a class="home" href="index.html">Manual index</a>
+  <a class="home" href="../index.html">vernastruct.com</a>
+</div>
+<h1>VC-17 — Steel Beam Bending, Shear &amp; Classification per Eurocode 3 (EN 1993-1-1)</h1>
+<p><strong>Module:</strong> <code>vernastruct.codes.ec3.check_steel_beam_ec3</code>
+<strong>Code basis:</strong> EN 1993-1-1 §5.5 / Table 5.2 (cross-section classification),
+§6.2.5 (M_c,Rd = W·f_y/γ_M0), §6.2.6 (V_pl,Rd = A_v·(f_y/√3)/γ_M0),
+§6.2.8 (M–V interaction), §3.2.6 (E = 210 GPa), γ_M0 = 1.0.
+<strong>Status:</strong> ✅ PASS — software matches hand calculation exactly, and the
+computed cross-section class matches the published section-table classification.</p>
+<hr>
+<h2>1. Problem statement</h2>
+<p>An HEB200 steel main beam in grade S235, simply supported, carrying a roof
+area load over a tributary strip. Compression flange restrained by the deck
+(no lateral-torsional buckling — the documented scope boundary).</p>
+<table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Symbol</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Section</td>
+<td>—</td>
+<td>HEB200 (A = 78.1 cm², W_pl = 642.5 cm³, I = 5696 cm⁴)</td>
+</tr>
+<tr>
+<td>Web / flange / root</td>
+<td>t_w / t_f / r</td>
+<td>9.0 / 15.0 / 18.0 mm</td>
+</tr>
+<tr>
+<td>Grade</td>
+<td>f_y</td>
+<td>235 MPa (S235)</td>
+</tr>
+<tr>
+<td>Span</td>
+<td>L</td>
+<td>5.0 m</td>
+</tr>
+<tr>
+<td>Dead area load</td>
+<td>D</td>
+<td>0.40 t/m²</td>
+</tr>
+<tr>
+<td>Live area load</td>
+<td>L</td>
+<td>0.15 t/m²</td>
+</tr>
+<tr>
+<td>Tributary width</td>
+<td>b_trib</td>
+<td>2.5 m</td>
+</tr>
+<tr>
+<td>Self-weight</td>
+<td>g</td>
+<td>61.3 kg/m = 0.0613 t/m</td>
+</tr>
+<tr>
+<td>Partial factor</td>
+<td>γ_M0</td>
+<td>1.0</td>
+</tr>
+<tr>
+<td>Deflection limit</td>
+<td>—</td>
+<td>L/360</td>
+</tr>
+</tbody>
+</table>
+<h2>2. Cross-section classification (Table 5.2, ε = √(235/235) = 1.0)</h2>
+<p><strong>Outstand flange (uniform compression):</strong></p>
+<pre><code>c_f = (b − t_w − 2r)/2 = (200 − 9 − 36)/2 = 77.5 mm
+c_f/t_f = 77.5/15 = 5.17  ≤ 9ε = 9  → Class 1
+</code></pre>
+<p><strong>Internal web (bending):</strong></p>
+<pre><code>c_w = h − 2t_f − 2r = 200 − 30 − 36 = 134 mm
+c_w/t_w = 134/9 = 14.89  ≤ 72ε = 72  → Class 1
+</code></pre>
+<p><strong>Section class = 1</strong> → plastic section modulus W_pl used.
+<em>Published cross-check:</em> standard section tables (ArcelorMittal / SCI Blue
+Book) classify HEB200 in S235 as <strong>Class 1</strong> — agreement.</p>
+<h2>3. Design actions (1.35G + 1.5Q)</h2>
+<pre><code>w_G = 0.40×2.5 + 0.0613 = 1.0613 t/m       (permanent, incl. self-weight)
+w_Q = 0.15×2.5          = 0.375  t/m       (variable)
+w_Ed = (1.35×1.0613 + 1.5×0.375)×9.81 = 19.5735 kN/m
+M_Ed = w_Ed·L²/8 = 19.5735×25/8 = 61.167 kN·m
+V_Ed = w_Ed·L/2  = 19.5735×2.5  = 48.934 kN
+</code></pre>
+<h2>4. Resistances (γ_M0 = 1.0)</h2>
+<p><strong>Bending, §6.2.5:</strong></p>
+<pre><code>M_c,Rd = W_pl·f_y/γ_M0 = 642.5e−6 × 235e6 = 150.99 kN·m
+util_bending = 61.167/150.99 = 0.4051 → PASS
+</code></pre>
+<p><strong>Shear, §6.2.6</strong> (A_v = A − 2·b·t_f + (t_w + 2r)·t_f):</p>
+<pre><code>A_v = 7810 − 2×200×15 + (9+36)×15 = 7810 − 6000 + 675 = 2485 mm²
+V_pl,Rd = A_v·(f_y/√3)/γ_M0 = 2485e−6 × (235e6/√3) = 337.16 kN
+util_shear = 48.934/337.16 = 0.1451 → PASS
+</code></pre>
+<p>V_Ed = 48.9 kN &lt; 0.5·V_pl,Rd = 168.6 kN → <strong>no M–V interaction</strong> (§6.2.8).</p>
+<p><strong>Deflection (characteristic combination, E = 210 GPa):</strong></p>
+<pre><code>w_char = (1.0613 + 0.375)×9.81 = 14.090 kN/m
+δ = 5·w·L⁴/(384·E·I) = 5×14090×5⁴/(384×210e9×5.696e−5) = 9.586 mm
+limit = L/360 = 13.889 mm
+util_deflection = 9.586/13.889 = 0.6902 → PASS
+</code></pre>
+<h2>5. Results comparison</h2>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Hand calc</th>
+<th>Software</th>
+<th>Match</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Section class</td>
+<td>1</td>
+<td>1</td>
+<td>✅ exact (+ published tables)</td>
+</tr>
+<tr>
+<td>M_Ed</td>
+<td>61.167 kN·m</td>
+<td>61.167</td>
+<td>✅ exact</td>
+</tr>
+<tr>
+<td>V_Ed</td>
+<td>48.934 kN</td>
+<td>48.934</td>
+<td>✅ exact</td>
+</tr>
+<tr>
+<td>M_c,Rd</td>
+<td>150.99 kN·m</td>
+<td>150.99</td>
+<td>✅ exact</td>
+</tr>
+<tr>
+<td>V_pl,Rd</td>
+<td>337.16 kN</td>
+<td>337.16</td>
+<td>✅ exact</td>
+</tr>
+<tr>
+<td>A_v</td>
+<td>2485 mm²</td>
+<td>2485</td>
+<td>✅ exact</td>
+</tr>
+<tr>
+<td>util bending</td>
+<td>0.4051</td>
+<td>0.4051</td>
+<td>✅ exact</td>
+</tr>
+<tr>
+<td>util shear</td>
+<td>0.1451</td>
+<td>0.1451</td>
+<td>✅ exact</td>
+</tr>
+<tr>
+<td>util deflection</td>
+<td>0.6902</td>
+<td>0.6902</td>
+<td>✅ exact</td>
+</tr>
+</tbody>
+</table>
+<h2>6. Documented conventions / scope</h2>
+<ul>
+<li>γ_M0 = 1.0 and E = 210 GPa per EN 1993-1-1 (the AISC path uses 200 GPa — a
+  deliberate code difference, not an error).</li>
+<li><strong>No lateral-torsional buckling reduction:</strong> the compression flange is
+  assumed continuously restrained by the roof deck — the same scope boundary
+  the AISC path takes at Lb = 0, and it is stated in the report.</li>
+<li>Class 3 sections use W_el; Class 4 (slender) is flagged as out of scope
+  (effective-width design, EN 1993-1-5) with W_el used as a placeholder.</li>
+<li>M–V interaction (§6.2.8) and the web shear-buckling trigger (h_w/t_w &gt; 72ε)
+  are checked and flagged.</li>
+</ul>
+<h2>7. Reproducing this check</h2>
+<pre><code class="language-python">from vernastruct.core.sections import default_library
+from vernastruct.codes import check_steel_beam_ec3
+s = default_library().get_steel(&quot;HEB200&quot;)
+c = check_steel_beam_ec3(section=s, span_m=5.0, D_ton_per_m2=0.40,
+                         L_ton_per_m2=0.15, tributary_width_m=2.5, fy_MPa=235.0)
+assert c.section_class == 1
+assert abs(c.Mc_Rd_kNm - 150.99) &lt; 0.05
+assert abs(c.util_bending - 0.4051) &lt; 1e-4
+</code></pre>
+<p>Pinned in <a href="../tests/test_codes.py"><code>tests/test_codes.py</code></a> (<code>test_vc17_*</code>).</p>
+<hr><p style="font-size:.85rem">Every case in this manual is pinned as an
+automated regression test that runs on every build — no future change can
+silently break a verified result. © 2026 Hesham Salama.</p>
+</div></body></html>

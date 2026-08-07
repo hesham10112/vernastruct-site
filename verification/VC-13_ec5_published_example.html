@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VC-13 — EC5 Rectangular Timber Beam vs Published Worked Example — VernaStruct Verification Manual</title>
+<link rel="icon" type="image/png" href="../assets/icon.png">
+<style>
+:root{--bg:#1a202c;--panel:#232b3b;--ink:#e8e6e1;--dim:#9aa3b2;
+      --brick:#c4945a;--key:#e8c478;--line:#33405a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.65 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:32px 22px 64px}
+a{color:var(--key);text-decoration:none} a:hover{text-decoration:underline}
+h1{font-size:1.7rem;color:var(--key);letter-spacing:-.01em;line-height:1.3}
+h2{font-size:1.25rem;color:var(--brick);margin-top:2em}
+h3{font-size:1.05rem;color:var(--ink)}
+strong{color:var(--ink)}
+p,li{color:var(--dim)}
+code{background:var(--panel);border:1px solid var(--line);border-radius:4px;
+  padding:.08em .35em;font-size:.9em;color:var(--key)}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  padding:14px 16px;overflow-x:auto}
+pre code{background:none;border:none;padding:0;color:var(--ink)}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.92em}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left}
+th{background:var(--panel);color:var(--key)}
+td{color:var(--dim)} td strong{color:var(--ink)}
+hr{border:none;border-top:1px solid var(--line);margin:2em 0}
+.topbar{display:flex;align-items:center;gap:12px;margin-bottom:26px;
+  padding-bottom:18px;border-bottom:1px solid var(--line)}
+.topbar img{width:40px;height:40px;border-radius:9px}
+.topbar .t{font-weight:700;color:var(--ink)}
+.topbar .s{color:var(--dim);font-size:.85rem}
+.topbar a.home{margin-left:auto;font-size:.9rem}
+blockquote{border-left:3px solid var(--brick);margin:1em 0;
+  padding:.2em 1em;color:var(--dim)}
+</style></head><body><div class="wrap">
+<div class="topbar">
+  <img src="../assets/icon.png" alt="VernaStruct">
+  <div><div class="t">VernaStruct</div>
+  <div class="s">Verification Manual</div></div>
+  <a class="home" href="index.html">Manual index</a>
+  <a class="home" href="../index.html">vernastruct.com</a>
+</div>
+<h1>VC-13 — EC5 Rectangular Timber Beam vs Published Worked Example</h1>
+<p><strong>Module:</strong> <code>vernastruct.codes.ec5.check_rect_timber_beam_ec5</code>
+<strong>Code basis:</strong> EN 1995-1-1 — rectangular sawn-timber beam: ULS bending +
+shear (τ = 1.5V/A), SLS deflection including <strong>shear deformation</strong>
+(A_v = A/1.2) and the <strong>quasi-permanent creep combination</strong>
+w_fin = w_inst,G·(1+k_def) + w_inst,Q·(1+ψ₂·k_def).
+<strong>Cross-check source (task 2.2):</strong> published worked example — Structville,
+<em>"Structural Design of Timber Beams (EN 1995-1-1)"</em>, 2020:
+75 × 200 mm C24 floor beam, service class 2.
+<a href="https://structville.com/2020/04/structural-design-of-timber-beams.html">https://structville.com/2020/04/structural-design-of-timber-beams.html</a>
+<strong>Status:</strong> ✅ PASS — all published values reproduced within the source's own
+rounding (≤ 0.3 %); deflections agree to 0.06 %.</p>
+<hr>
+<h2>1. Why this case matters</h2>
+<p>VC-10/VC-12 verified the EC5 engine against <strong>our own</strong> hand calculations.
+Task 2.2 requires cross-checks against <strong>independently published</strong> examples —
+this is the first, and it deliberately exercises two things our round-joist
+path simplifies away:</p>
+<ol>
+<li><strong>Shear deformation</strong> in the deflection (standard UK/Irish EC5 practice
+   for solid timber; the published example includes it).</li>
+<li><strong>The ψ₂ quasi-permanent creep combination</strong> for w_fin (the round-joist
+   engine conservatively applies k_def to the full load).</li>
+</ol>
+<p>The rectangular function also gives the product its first sawn-timber EC5
+capability (not yet GUI-wired — engine + verification first).</p>
+<h2>2. Published inputs</h2>
+<table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Section</td>
+<td>75 × 200 mm (breadth × depth)</td>
+</tr>
+<tr>
+<td>Design span</td>
+<td>2.85 m (2.75 m clear + 100 mm bearings)</td>
+</tr>
+<tr>
+<td>Permanent</td>
+<td>1.30 kN/m UDL + self-weight (420 kg/m³ → 0.0618 kN/m) + 1.0 kN point at mid-span</td>
+</tr>
+<tr>
+<td>Variable</td>
+<td>1.50 kN/m UDL</td>
+</tr>
+<tr>
+<td>Class</td>
+<td>C24 to EN 338:2003 — f_m,k = 24, f_v,k = 2.5 MPa, E_0,mean = 11 GPa, G_mean = 0.69 GPa</td>
+</tr>
+<tr>
+<td>Service class</td>
+<td>2, medium-term → k_mod = 0.80, k_def = 0.80</td>
+</tr>
+<tr>
+<td>γ_M</td>
+<td>1.30; k_h = 1.0 (h = 200 ≥ 150 mm); ψ₂ = 0.3</td>
+</tr>
+<tr>
+<td>Limits</td>
+<td>w_inst ≤ L/300 = 9.5 mm; w_fin ≤ L/150 = 19 mm</td>
+</tr>
+</tbody>
+</table>
+<p>(Note the source uses the 2003-edition C24 shear strength f_v,k = 2.5 MPa;
+EN 338:2016 gives 4.0. Characteristic strengths are explicit inputs to our
+function, so the cross-check uses the source's values.)</p>
+<h2>3. Published results vs software</h2>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Published</th>
+<th>VernaStruct</th>
+<th>Diff</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M_d</td>
+<td>5.122 kN·m</td>
+<td>5.1129</td>
+<td>−0.18 % *</td>
+</tr>
+<tr>
+<td>σ_m,d</td>
+<td>10.244 MPa</td>
+<td>10.2258</td>
+<td>−0.18 % *</td>
+</tr>
+<tr>
+<td>f_m,d</td>
+<td>14.77 MPa</td>
+<td>14.7692</td>
+<td>−0.01 %</td>
+</tr>
+<tr>
+<td>V_d</td>
+<td>6.52 kN</td>
+<td>6.5010</td>
+<td>−0.29 % *</td>
+</tr>
+<tr>
+<td>τ_d</td>
+<td>0.652 MPa</td>
+<td>0.6501</td>
+<td>−0.29 % *</td>
+</tr>
+<tr>
+<td>f_v,d</td>
+<td>1.54 MPa</td>
+<td>1.5385</td>
+<td>−0.10 %</td>
+</tr>
+<tr>
+<td>w_inst</td>
+<td>5.765 mm</td>
+<td>5.7662</td>
+<td>+0.02 %</td>
+</tr>
+<tr>
+<td>w_fin</td>
+<td>8.963 mm</td>
+<td>8.9683</td>
+<td>+0.06 %</td>
+</tr>
+</tbody>
+</table>
+<p>* The source rounds its total factored UDL to 4.1 kN/m before computing
+M_d/V_d; our value keeps full precision (w_d = 4.0884 kN/m). The deflection
+agreement (0.02–0.06 %) is the sharper test: it confirms bending + shear
+deformation terms and the ψ₂ combination independently.</p>
+<p>Pinned as <code>tests/test_codes.py::test_vc13_rect_ec5_matches_published_example</code>
+(plus companions: shear-deformation toggle, k_h below 150 mm depth).</p>
+<h2>4. Notes</h2>
+<ul>
+<li>The published deflection figures can only be reproduced by <strong>including
+  shear deformation</strong> — a bending-only calculation gives 5.35 mm, not 5.765.
+  This is documented behaviour: pass <code>G_mean_GPa=0</code> to omit it.</li>
+<li>w_fin here uses the proper EN 1990 quasi-permanent combination; the round
+  joist engine's <code>w_fin = w_inst(1+k_def)</code> remains a conservative
+  simplification (heritage earth roofs are dead-load dominated), stated in
+  VC-10.</li>
+</ul>
+<hr><p style="font-size:.85rem">Every case in this manual is pinned as an
+automated regression test that runs on every build — no future change can
+silently break a verified result. © 2026 Hesham Salama.</p>
+</div></body></html>

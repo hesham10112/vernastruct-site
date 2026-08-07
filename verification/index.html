@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VernaStruct Verification Manual — VernaStruct Verification Manual</title>
+<link rel="icon" type="image/png" href="../assets/icon.png">
+<style>
+:root{--bg:#1a202c;--panel:#232b3b;--ink:#e8e6e1;--dim:#9aa3b2;
+      --brick:#c4945a;--key:#e8c478;--line:#33405a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.65 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:32px 22px 64px}
+a{color:var(--key);text-decoration:none} a:hover{text-decoration:underline}
+h1{font-size:1.7rem;color:var(--key);letter-spacing:-.01em;line-height:1.3}
+h2{font-size:1.25rem;color:var(--brick);margin-top:2em}
+h3{font-size:1.05rem;color:var(--ink)}
+strong{color:var(--ink)}
+p,li{color:var(--dim)}
+code{background:var(--panel);border:1px solid var(--line);border-radius:4px;
+  padding:.08em .35em;font-size:.9em;color:var(--key)}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  padding:14px 16px;overflow-x:auto}
+pre code{background:none;border:none;padding:0;color:var(--ink)}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.92em}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left}
+th{background:var(--panel);color:var(--key)}
+td{color:var(--dim)} td strong{color:var(--ink)}
+hr{border:none;border-top:1px solid var(--line);margin:2em 0}
+.topbar{display:flex;align-items:center;gap:12px;margin-bottom:26px;
+  padding-bottom:18px;border-bottom:1px solid var(--line)}
+.topbar img{width:40px;height:40px;border-radius:9px}
+.topbar .t{font-weight:700;color:var(--ink)}
+.topbar .s{color:var(--dim);font-size:.85rem}
+.topbar a.home{margin-left:auto;font-size:.9rem}
+blockquote{border-left:3px solid var(--brick);margin:1em 0;
+  padding:.2em 1em;color:var(--dim)}
+</style></head><body><div class="wrap">
+<div class="topbar">
+  <img src="../assets/icon.png" alt="VernaStruct">
+  <div><div class="t">VernaStruct</div>
+  <div class="s">Verification Manual</div></div>
+  <a class="home" href="index.html">Manual index</a>
+  <a class="home" href="../index.html">vernastruct.com</a>
+</div>
+<h1>VernaStruct Verification Manual</h1>
+<p>Every design check in VernaStruct is cross-checked here against an independent
+hand calculation. This is the trust document a conservation engineer needs
+before relying on the software — and, per the roadmap, the sales asset that
+gets published on the product website in Phase 2.</p>
+<p>Each case: problem statement → hand calculation → side-by-side comparison
+with the software's output → a pinned automated regression test so no future
+code change can silently break the result.</p>
+<h2>Cases</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Case</th>
+<th>Module</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VC-01</td>
+<td><a href="VC-01_timber_joist_bending.html">Round timber joist — bending, shear, deflection</a></td>
+<td><code>analysis.timber</code></td>
+<td>✅</td>
+</tr>
+<tr>
+<td>VC-02</td>
+<td><a href="VC-02_steel_lrfd_beam.html">Steel I-beam — LRFD bending, shear, deflection</a></td>
+<td><code>analysis.steel</code></td>
+<td>✅</td>
+</tr>
+<tr>
+<td>VC-03</td>
+<td><a href="VC-03_adobe_wall_compression.html">Adobe bearing wall — compression, bending, shear (SBC 902 §806)</a></td>
+<td><code>modules.walls</code></td>
+<td>✅ (found + fixed a 1000× units defect)</td>
+</tr>
+<tr>
+<td>VC-04</td>
+<td><a href="VC-04_meyerhof_pad_footing.html">Pad footing — Meyerhof effective width, bearing, settlement</a></td>
+<td><code>modules.foundations</code></td>
+<td>✅ (found + fixed a 1000× units defect)</td>
+</tr>
+<tr>
+<td>VC-05</td>
+<td><a href="VC-05_timber_longterm_deflection.html">Round timber joist — long-term (creep) deflection, wet service</a></td>
+<td><code>analysis.timber</code></td>
+<td>✅ (found + fixed a governing-utilization reporting defect)</td>
+</tr>
+<tr>
+<td>VC-06</td>
+<td><a href="VC-06_tapered_palm_column.html">Tapered palm-trunk column — CP stability + small-end check (NDS 3.7)</a></td>
+<td><code>modules.columns</code></td>
+<td>✅ (found + fixed an unconservative CP = 1.0 shortcut)</td>
+</tr>
+<tr>
+<td>VC-07</td>
+<td><a href="VC-07_wind_pressure.html">Equivalent static wind pressure (ASCE 7-16 / SBC 301)</a></td>
+<td><code>analysis.wind</code></td>
+<td>✅</td>
+</tr>
+<tr>
+<td>VC-08</td>
+<td><a href="VC-08_seismic_elf.html">Seismic ELF + adobe wall in-plane shear &amp; overturning</a></td>
+<td><code>analysis.seismic</code> + <code>modules.walls</code></td>
+<td>✅</td>
+</tr>
+<tr>
+<td>VC-09</td>
+<td><a href="VC-09_steel_ltb.html">Steel beam lateral-torsional buckling (AISC 360-16 F2)</a></td>
+<td><code>analysis.steel</code></td>
+<td>✅</td>
+</tr>
+<tr>
+<td>VC-10</td>
+<td><a href="VC-10_ec5_timber_beam.html">Round timber beam per Eurocode 5 (EN 1995-1-1) + KL/CF</a></td>
+<td><code>codes.ec5</code></td>
+<td>✅</td>
+</tr>
+<tr>
+<td>VC-11</td>
+<td><a href="VC-11_ec6_masonry_wall.html">Masonry wall vertical resistance per Eurocode 6 (Annex G, real-E adobe)</a></td>
+<td><code>codes.ec6</code></td>
+<td>✅</td>
+</tr>
+<tr>
+<td>VC-12</td>
+<td><a href="VC-12_ec5_roof_joist_service.html">Roof joist design through the service, Eurocode profile (EN 338 library data, selection loop, derived-species KL1 forcing)</a></td>
+<td><code>modules.roofs</code> + <code>codes.ec5</code></td>
+<td>✅</td>
+</tr>
+<tr>
+<td>VC-13</td>
+<td><a href="VC-13_ec5_published_example.html">EC5 rectangular beam vs <strong>published</strong> worked example (shear deformation + ψ₂ creep combination)</a></td>
+<td><code>codes.ec5</code></td>
+<td>✅ cross-checked vs published source</td>
+</tr>
+<tr>
+<td>VC-14</td>
+<td><a href="VC-14_ec6_published_example.html">EC6 wall vertical resistance vs <strong>published</strong> worked example (ρ effective height, 0.05t floor, γ_M 3.0, E=1000f_k)</a></td>
+<td><code>codes.ec6</code></td>
+<td>✅ N_Rd match to 4 s.f.</td>
+</tr>
+<tr>
+<td>VC-15</td>
+<td><a href="VC-15_ec5_swedish_wood_example.html">EC5 joist vs <strong>Swedish Wood Vol. 3</strong> Examples 3.1 + 7.1 (ULS + SLS)</a></td>
+<td><code>codes.ec5</code></td>
+<td>✅ (found + fixed the missing §6.1.7 k_cr crack factor — shear was unconservative by 1/0.67)</td>
+</tr>
+<tr>
+<td>VC-16</td>
+<td><a href="VC-16_confidence_factor_published_practice.html">EN 1998-3 / NTC confidence-factor chain vs <strong>published</strong> assessment practice (Circolare C8.5.I stone masonry, LC1 convention)</a></td>
+<td><code>codes.knowledge</code> + <code>modules.walls</code></td>
+<td>✅ strengths /1.35, mean E adopted — matches published case study</td>
+</tr>
+</tbody>
+</table>
+<h2>Adding a new case</h2>
+<ol>
+<li>Pick a check not yet covered (see roadmap Phase 0.5 / 1.6 / 2.2 for the target list).</li>
+<li>Write the hand calculation independently — do not derive it by reading the
+   software's source, or the check proves nothing.</li>
+<li>Run the same inputs through the software and compare to at least 4 significant figures.</li>
+<li>Document as <code>VC-NN_short_name.md</code> following the VC-01 template.</li>
+<li>Pin the exact numbers as a test in <code>tests/test_verification_cases.py</code>.</li>
+<li>Add a row to the table above.</li>
+</ol>
+<hr><p style="font-size:.85rem">Every case in this manual is pinned as an
+automated regression test that runs on every build — no future change can
+silently break a verified result. © 2026 Hesham Salama.</p>
+</div></body></html>

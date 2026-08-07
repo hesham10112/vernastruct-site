@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VC-16 — EN 1998-3 / NTC Confidence-Factor Chain vs Published Practice — VernaStruct Verification Manual</title>
+<link rel="icon" type="image/png" href="../assets/icon.png">
+<style>
+:root{--bg:#1a202c;--panel:#232b3b;--ink:#e8e6e1;--dim:#9aa3b2;
+      --brick:#c4945a;--key:#e8c478;--line:#33405a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.65 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:32px 22px 64px}
+a{color:var(--key);text-decoration:none} a:hover{text-decoration:underline}
+h1{font-size:1.7rem;color:var(--key);letter-spacing:-.01em;line-height:1.3}
+h2{font-size:1.25rem;color:var(--brick);margin-top:2em}
+h3{font-size:1.05rem;color:var(--ink)}
+strong{color:var(--ink)}
+p,li{color:var(--dim)}
+code{background:var(--panel);border:1px solid var(--line);border-radius:4px;
+  padding:.08em .35em;font-size:.9em;color:var(--key)}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  padding:14px 16px;overflow-x:auto}
+pre code{background:none;border:none;padding:0;color:var(--ink)}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.92em}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left}
+th{background:var(--panel);color:var(--key)}
+td{color:var(--dim)} td strong{color:var(--ink)}
+hr{border:none;border-top:1px solid var(--line);margin:2em 0}
+.topbar{display:flex;align-items:center;gap:12px;margin-bottom:26px;
+  padding-bottom:18px;border-bottom:1px solid var(--line)}
+.topbar img{width:40px;height:40px;border-radius:9px}
+.topbar .t{font-weight:700;color:var(--ink)}
+.topbar .s{color:var(--dim);font-size:.85rem}
+.topbar a.home{margin-left:auto;font-size:.9rem}
+blockquote{border-left:3px solid var(--brick);margin:1em 0;
+  padding:.2em 1em;color:var(--dim)}
+</style></head><body><div class="wrap">
+<div class="topbar">
+  <img src="../assets/icon.png" alt="VernaStruct">
+  <div><div class="t">VernaStruct</div>
+  <div class="s">Verification Manual</div></div>
+  <a class="home" href="index.html">Manual index</a>
+  <a class="home" href="../index.html">vernastruct.com</a>
+</div>
+<h1>VC-16 — EN 1998-3 / NTC Confidence-Factor Chain vs Published Practice</h1>
+<p><strong>Modules:</strong> <code>vernastruct.codes.knowledge</code> + KL/CF plumbing in
+<code>modules.walls</code> (both NDS and EC6 paths), with the new <code>irregular_stone</code>
+library entry.
+<strong>Code basis:</strong> EN 1998-3 §3.3 (Table 3.1) / Italian NTC 2018 + Circolare
+21/01/2019 n.7 §C8.5: knowledge levels KL1/KL2/KL3 (Italian LC1/LC2/LC3) →
+confidence factors CF = 1.35 / 1.20 / 1.00 dividing material <strong>strengths</strong>;
+elastic moduli are adopted at their <strong>mean</strong> values.
+<strong>Cross-check source (task 2.2):</strong> published peer-reviewed case study —
+<em>"Comparative Seismic Assessment Methods for Masonry Building Aggregates"</em>,
+Frontiers in Built Environment 5:123 (2019), open access:
+<a href="https://www.frontiersin.org/journals/built-environment/articles/10.3389/fbuil.2019.00123/full">https://www.frontiersin.org/journals/built-environment/articles/10.3389/fbuil.2019.00123/full</a>
+<strong>Status:</strong> ✅ PASS — library values, CF values, and the divide-strengths-
+only convention all match the published application exactly.</p>
+<hr>
+<h2>1. Why this case matters</h2>
+<p>The KL/CF system is one of the product's two orthogonal assessment axes
+(damage factor = physical condition; CF = confidence in material
+knowledge). VC-10/11 verified that CF <em>divides strength</em> in each engine;
+this case verifies the <strong>whole convention against how practitioners
+actually publish it</strong> in Italian-school seismic assessment — the exact
+market (ISCARSAH / SAHC-trained conservation engineers) the roadmap
+targets.</p>
+<h2>2. Published application</h2>
+<p>The case study assesses an existing stone-masonry building aggregate to
+NTC18 at the lowest knowledge level:</p>
+<table>
+<thead>
+<tr>
+<th>Published item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Knowledge level</td>
+<td>LC1 (= EN 1998-3 KL1)</td>
+</tr>
+<tr>
+<td>Confidence factor</td>
+<td><strong>1.35</strong></td>
+</tr>
+<tr>
+<td>Masonry typology</td>
+<td>irregular stone masonry (NTC18)</td>
+</tr>
+<tr>
+<td>Mean compressive strength f_m</td>
+<td><strong>1.0 MPa</strong></td>
+</tr>
+<tr>
+<td>Shear strength τ₀</td>
+<td><strong>0.018 MPa</strong></td>
+</tr>
+<tr>
+<td>Elastic modulus E</td>
+<td><strong>870 MPa</strong> (mean) — <em>not</em> divided by CF</td>
+</tr>
+<tr>
+<td>Convention quoted</td>
+<td>"the mean values of the resistances … divided by FC = 1.35; the average of the elastic modules have been adopted"</td>
+</tr>
+</tbody>
+</table>
+<p>These property values are the Circolare 2019 <strong>Table C8.5.I</strong> row for
+<em>muratura in pietrame disordinata</em> (f_m 1.0–2.0, τ₀ 0.018–0.032,
+E 690–1050 MPa, w 19 kN/m³) applied with the standard LC1 convention:
+<strong>minimum strengths of the range + mean modulus</strong>.</p>
+<h2>3. What VernaStruct reproduces (pinned tests)</h2>
+<p>New library entry <code>irregular_stone</code> carries exactly those values
+(f_m 1.0, τ₀ 0.018, E 870, ρ 1900 — ranges + convention documented in the
+YAML). Through the <strong>walls service</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CF values</td>
+<td>KL1/KL2/KL3 → 1.35/1.20/1.00 (EN 1998-3 Table 3.1) — exact</td>
+</tr>
+<tr>
+<td>NDS path, KL1 vs KL3</td>
+<td>axial, shear and bending capacities all scale by <strong>exactly 1.35</strong>; effective strengths = f/1.35 (= 0.7407 / 0.01333 MPa), matching the published chain</td>
+</tr>
+<tr>
+<td>EC6 path, KL1 vs KL3</td>
+<td>Φ (Annex G) <strong>identical</strong> between knowledge levels — λ_t keeps the unreduced stiffness ratio (mean E adopted, as published); f_d and N_Rd scale by exactly 1.35 (f_d = 1.0/2.2 at KL3, /1.35 at KL1)</td>
+</tr>
+<tr>
+<td>Report</td>
+<td>KL1 warning names the CF and cites EN 1998-3 §3.3 / Circolare 2019</td>
+</tr>
+</tbody>
+</table>
+<p>Pinned as <code>tests/test_codes.py::test_vc16_*</code> (4 tests).</p>
+<h2>4. Notes</h2>
+<ul>
+<li>This case intentionally verifies a <strong>convention</strong>, not a single number:
+  the failure mode it guards against is someone "improving" the code by
+  dividing E by CF too (plausible-looking, wrong per both EN 1998-3
+  practice and the published study) or baking CF into the YAML values
+  (double-counting).</li>
+<li>The damage factor remains orthogonal: <code>test_damage_and_kl_stack_orthogonally</code>
+  (VC-11 companion) covers the combined case.</li>
+<li>The <code>irregular_stone</code> entry is also a genuine product addition — rubble
+  stone is a core heritage typology (AlUla, Hejaz, Mediterranean) that the
+  library previously lacked.</li>
+</ul>
+<hr><p style="font-size:.85rem">Every case in this manual is pinned as an
+automated regression test that runs on every build — no future change can
+silently break a verified result. © 2026 Hesham Salama.</p>
+</div></body></html>

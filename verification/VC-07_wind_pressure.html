@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VC-07 — Equivalent Static Wind Pressure (ASCE 7-16 / SBC 301) — VernaStruct Verification Manual</title>
+<link rel="icon" type="image/png" href="../assets/icon.png">
+<style>
+:root{--bg:#1a202c;--panel:#232b3b;--ink:#e8e6e1;--dim:#9aa3b2;
+      --brick:#c4945a;--key:#e8c478;--line:#33405a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.65 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:32px 22px 64px}
+a{color:var(--key);text-decoration:none} a:hover{text-decoration:underline}
+h1{font-size:1.7rem;color:var(--key);letter-spacing:-.01em;line-height:1.3}
+h2{font-size:1.25rem;color:var(--brick);margin-top:2em}
+h3{font-size:1.05rem;color:var(--ink)}
+strong{color:var(--ink)}
+p,li{color:var(--dim)}
+code{background:var(--panel);border:1px solid var(--line);border-radius:4px;
+  padding:.08em .35em;font-size:.9em;color:var(--key)}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  padding:14px 16px;overflow-x:auto}
+pre code{background:none;border:none;padding:0;color:var(--ink)}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.92em}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left}
+th{background:var(--panel);color:var(--key)}
+td{color:var(--dim)} td strong{color:var(--ink)}
+hr{border:none;border-top:1px solid var(--line);margin:2em 0}
+.topbar{display:flex;align-items:center;gap:12px;margin-bottom:26px;
+  padding-bottom:18px;border-bottom:1px solid var(--line)}
+.topbar img{width:40px;height:40px;border-radius:9px}
+.topbar .t{font-weight:700;color:var(--ink)}
+.topbar .s{color:var(--dim);font-size:.85rem}
+.topbar a.home{margin-left:auto;font-size:.9rem}
+blockquote{border-left:3px solid var(--brick);margin:1em 0;
+  padding:.2em 1em;color:var(--dim)}
+</style></head><body><div class="wrap">
+<div class="topbar">
+  <img src="../assets/icon.png" alt="VernaStruct">
+  <div><div class="t">VernaStruct</div>
+  <div class="s">Verification Manual</div></div>
+  <a class="home" href="index.html">Manual index</a>
+  <a class="home" href="../index.html">vernastruct.com</a>
+</div>
+<h1>VC-07 — Equivalent Static Wind Pressure (ASCE 7-16 / SBC 301)</h1>
+<p><strong>Module:</strong> <code>vernastruct.analysis.wind.wind_wall_pressures</code>
+<strong>Code basis:</strong> ASCE 7-16 Eq. 26.10-1 (SI), Table 26.10-1 exposure constants,
+G = 0.85, Kd = 0.85 (buildings), Cp = +0.8 windward / −0.5 leeward.
+<strong>Status:</strong> ✅ PASS — software matches hand calculation exactly.</p>
+<hr>
+<h2>1. Problem statement</h2>
+<p>Wind pressure on the walls of a single-storey heritage building.</p>
+<table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Symbol</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Basic wind speed (3-s gust)</td>
+<td>V</td>
+<td>42 m/s</td>
+</tr>
+<tr>
+<td>Exposure category</td>
+<td>—</td>
+<td>C (open terrain)</td>
+</tr>
+<tr>
+<td>Mean roof height</td>
+<td>z</td>
+<td>4.0 m (→ evaluated at 4.6 m minimum)</td>
+</tr>
+<tr>
+<td>Topographic factor</td>
+<td>Kzt</td>
+<td>1.0</td>
+</tr>
+<tr>
+<td>Directionality</td>
+<td>Kd</td>
+<td>0.85</td>
+</tr>
+<tr>
+<td>Gust factor</td>
+<td>G</td>
+<td>0.85</td>
+</tr>
+</tbody>
+</table>
+<h2>2. Hand calculation</h2>
+<p><strong>Velocity pressure coefficient (Exposure C: α = 9.5, zg = 274.32 m):</strong></p>
+<pre><code>Kz = 2.01 (z/zg)^(2/α) = 2.01 (4.6/274.32)^0.21053 = 0.84998
+</code></pre>
+<p>Sanity anchor: ASCE 7-16 tabulates Kz = 0.85 at 15 ft, Exposure C ✓.</p>
+<p><strong>Velocity pressure:</strong></p>
+<pre><code>qz = 0.613 Kz Kzt Kd V² = 0.613 × 0.84998 × 1.0 × 0.85 × 42²
+   = 781.24 N/m² = 0.78124 kPa
+</code></pre>
+<p><strong>Wall pressures:</strong></p>
+<pre><code>p_windward = qz G Cp = 0.78124 × 0.85 × 0.8  = 0.53124 kPa
+p_leeward  = 0.78124 × 0.85 × 0.5             = 0.33203 kPa (suction)
+p_net      = 0.53124 + 0.33203                = 0.86327 kPa (MWFRS base shear)
+</code></pre>
+<h2>3. Results comparison</h2>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Hand calc</th>
+<th>Software</th>
+<th>Match</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kz</td>
+<td>0.84998</td>
+<td>0.84998</td>
+<td>✅ exact</td>
+</tr>
+<tr>
+<td>qz</td>
+<td>0.78124 kPa</td>
+<td>0.78124 kPa</td>
+<td>✅ exact</td>
+</tr>
+<tr>
+<td>p_windward</td>
+<td>0.53124 kPa</td>
+<td>0.53124 kPa</td>
+<td>✅ exact</td>
+</tr>
+<tr>
+<td>p_leeward</td>
+<td>0.33203 kPa</td>
+<td>0.33203 kPa</td>
+<td>✅ exact</td>
+</tr>
+<tr>
+<td>p_net</td>
+<td>0.86327 kPa</td>
+<td>0.86327 kPa</td>
+<td>✅ exact</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Documented limitations:</strong> MWFRS wall pressures only (Cp for L/B ≈ 1); no
+components &amp; cladding, no roof uplift, no dynamic amplification. The SBC
+902-2024 §705.2 heritage 75% reduction is applied downstream by the walls
+service (adobe only), not here — no double counting.</p>
+<h2>4. Reproducing this check</h2>
+<pre><code class="language-python">from vernastruct.analysis.wind import wind_wall_pressures
+w = wind_wall_pressures(V_ms=42.0, z_m=4.0, exposure=&quot;C&quot;)
+assert abs(w.p_windward_kPa - 0.53124) &lt; 1e-4
+</code></pre>
+<p>Pinned as
+<a href="../tests/test_verification_cases.py"><code>tests/test_verification_cases.py::test_vc07_wind_pressure</code></a>
+(plus module tests in <code>tests/test_lateral_analysis.py</code>).</p>
+<hr><p style="font-size:.85rem">Every case in this manual is pinned as an
+automated regression test that runs on every build — no future change can
+silently break a verified result. © 2026 Hesham Salama.</p>
+</div></body></html>

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VC-12 — Roof Joist Design through the Service, Eurocode Profile — VernaStruct Verification Manual</title>
+<link rel="icon" type="image/png" href="../assets/icon.png">
+<style>
+:root{--bg:#1a202c;--panel:#232b3b;--ink:#e8e6e1;--dim:#9aa3b2;
+      --brick:#c4945a;--key:#e8c478;--line:#33405a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.65 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:32px 22px 64px}
+a{color:var(--key);text-decoration:none} a:hover{text-decoration:underline}
+h1{font-size:1.7rem;color:var(--key);letter-spacing:-.01em;line-height:1.3}
+h2{font-size:1.25rem;color:var(--brick);margin-top:2em}
+h3{font-size:1.05rem;color:var(--ink)}
+strong{color:var(--ink)}
+p,li{color:var(--dim)}
+code{background:var(--panel);border:1px solid var(--line);border-radius:4px;
+  padding:.08em .35em;font-size:.9em;color:var(--key)}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  padding:14px 16px;overflow-x:auto}
+pre code{background:none;border:none;padding:0;color:var(--ink)}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.92em}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left}
+th{background:var(--panel);color:var(--key)}
+td{color:var(--dim)} td strong{color:var(--ink)}
+hr{border:none;border-top:1px solid var(--line);margin:2em 0}
+.topbar{display:flex;align-items:center;gap:12px;margin-bottom:26px;
+  padding-bottom:18px;border-bottom:1px solid var(--line)}
+.topbar img{width:40px;height:40px;border-radius:9px}
+.topbar .t{font-weight:700;color:var(--ink)}
+.topbar .s{color:var(--dim);font-size:.85rem}
+.topbar a.home{margin-left:auto;font-size:.9rem}
+blockquote{border-left:3px solid var(--brick);margin:1em 0;
+  padding:.2em 1em;color:var(--dim)}
+</style></head><body><div class="wrap">
+<div class="topbar">
+  <img src="../assets/icon.png" alt="VernaStruct">
+  <div><div class="t">VernaStruct</div>
+  <div class="s">Verification Manual</div></div>
+  <a class="home" href="index.html">Manual index</a>
+  <a class="home" href="../index.html">vernastruct.com</a>
+</div>
+<h1>VC-12 — Roof Joist Design through the Service, Eurocode Profile</h1>
+<p><strong>Module:</strong> <code>vernastruct.modules.roofs.service.RoofDesignService</code> with
+<code>code_profile="EC"</code> (delegating to the VC-10-verified
+<code>vernastruct.codes.ec5.check_round_timber_beam_ec5</code>)
+<strong>Code basis:</strong> EN 1995-1-1 limit-state design of the secondary joists inside
+the full roof workflow: load takeoff (t/m² layers → kN/m line loads, dead/live
+kept separate for 1.35G + 1.5Q), smallest-passing-diameter selection, EN 338
+characteristic strengths from the material library, EN 1998-3 confidence
+factor. Completes the roof half of roadmap task 2.1.
+<strong>Status:</strong> ✅ PASS — software matches hand calculation exactly.</p>
+<hr>
+<h2>1. Problem statement</h2>
+<p>A heritage roof re-joisted in imported pine, assessed to the Eurocode
+profile. This is the first case exercising the <strong>characteristic-strength
+data added to the timber library</strong>:</p>
+<ul>
+<li><code>pine_imported</code> → <strong>EN 338:2016 class C22</strong> (f_m,k = 22 MPa, f_v,k = 3.8
+  MPa, E_0,mean = 10.0 GPa, ρ_k = 340 kg/m³ — values cross-checked against
+  the Holzforschung Austria dataholz.eu datasheet, which reproduces EN
+  338:2016 Table 1; E_0,mean matches the library's existing mean E).</li>
+<li>Heritage species (athel, date palm, acacia) have <strong>no EN 338 class</strong>;
+  their characteristic values are derived from the allowable stresses via
+  the ASTM D245 derivation factor (f_k ≈ 2.1 × F_allow, applied
+  conservatively to shear too, whose true factor is 4.1) and any EC5 design
+  in them is <strong>forced to knowledge level KL1 (CF = 1.35)</strong> — verified in
+  the companion test.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Symbol</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dead load (roof layers)</td>
+<td>D</td>
+<td>0.25 t/m² (25 cm × 1000 kg/m³ fill)</td>
+</tr>
+<tr>
+<td>Live load</td>
+<td>L</td>
+<td>150 kg/m² = 0.15 t/m²</td>
+</tr>
+<tr>
+<td>Joist spacing</td>
+<td>s</td>
+<td>0.40 m</td>
+</tr>
+<tr>
+<td>Joist span</td>
+<td>ℓ</td>
+<td>3.00 m</td>
+</tr>
+<tr>
+<td>Timber self-weight</td>
+<td>—</td>
+<td>excluded (clean hand numbers)</td>
+</tr>
+<tr>
+<td>Material</td>
+<td>—</td>
+<td><code>pine_imported</code> = EN 338 C22</td>
+</tr>
+<tr>
+<td>Service class</td>
+<td>—</td>
+<td>2 (moisture 12% ≤ 20%) → k_mod 0.80, k_def 0.80</td>
+</tr>
+<tr>
+<td>Load duration</td>
+<td>—</td>
+<td>medium</td>
+</tr>
+<tr>
+<td>Deflection limits</td>
+<td>—</td>
+<td>w_inst ≤ ℓ/360, w_fin ≤ ℓ/240 (GUI defaults)</td>
+</tr>
+<tr>
+<td>Knowledge level</td>
+<td>—</td>
+<td>KL3 → CF 1.00</td>
+</tr>
+</tbody>
+</table>
+<h2>2. Hand calculation</h2>
+<p><strong>Line loads (TON_TO_KN = 9.80665):</strong></p>
+<pre><code>w_G = 0.25 × 0.40 × 9.80665 = 0.980665 kN/m
+w_Q = 0.15 × 0.40 × 9.80665 = 0.588399 kN/m
+w_d = 1.35 w_G + 1.5 w_Q    = 2.206496 kN/m
+</code></pre>
+<p><strong>First standard diameter d = 150 mm:</strong></p>
+<pre><code>W = π·0.15³/32 = 3.31340×10⁻⁴ m³      I = π·0.15⁴/64 = 2.48505×10⁻⁵ m⁴
+A = π·0.075²   = 1.76715×10⁻² m²
+
+M_d = w_d ℓ²/8 = 2.482308 kN·m         V_d = w_d ℓ/2 = 3.309744 kN
+σ_m,d = M_d/W  = 7.4917 MPa
+f_m,d = k_mod·k_h·f_m,k/γ_M = 0.80 × 1.0 × 22/1.3 = 13.5385 MPa   (k_h = 1.0, d ≥ 150)
+util_bending = 0.5534 ✓
+
+τ_d = 4V_d/(3·k_cr·A) = 0.37272 MPa   (k_cr = 0.67, §6.1.7 — added after VC-15)
+f_v,d = 0.80 × 3.8/1.3 = 2.33846 MPa
+util_shear = 0.1594 ✓
+
+w_char = w_G + w_Q = 1.569064 kN/m  (unfactored, characteristic combination)
+w_inst = 5·w·ℓ⁴/(384·E·I) = 5×1569.064×81/(384×10×10⁹×2.48505×10⁻⁵)
+       = 6.6593 mm   vs ℓ/360 = 8.333 mm   → util 0.799 ✓
+w_fin  = w_inst(1 + k_def) = 6.6593 × 1.8 = 11.9868 mm
+       vs ℓ/240 = 12.500 mm                → util 0.9589 ✓  ← GOVERNS
+</code></pre>
+<p><strong>Selection:</strong> d = 150 mm passes all four checks → chosen (smallest first).
+Governing utilization 0.959, final (creep) deflection.</p>
+<p><strong>Iteration variant (span 4.0 m, same loads):</strong> 150 mm fails w_inst
+(21.05 &gt; 11.11 mm), 180 mm fails w_fin (18.27 &gt; 16.67 mm), 200 mm passes →
+service must report candidates [150, 180, 200] and choose 200.</p>
+<h2>3. Software result</h2>
+<p><code>RoofDesignService().design(...)</code> with <code>code_profile="EC"</code> reproduces every
+number above to the stated precision (<code>tests/test_codes.py::
+test_vc12_roof_service_ec5_matches_hand_calc</code> and
+<code>::test_vc12_ec5_selection_iterates_diameters</code>, pinned as regression tests).
+Companion tests verify: KL2 divides strength (not stiffness) by 1.20;
+derived-species designs are forced to CF = 1.35 with an explanatory warning;
+the default NDS profile is untouched; single-module PDF/Excel reports render
+the EN 1995-1-1 table.</p>
+<h2>4. Notes</h2>
+<ul>
+<li>The main beam intentionally stays on its existing path under the EC
+  profile (AISC 360 LRFD for steel — itself a limit-state format; NDS ASD
+  for bundled timber) and the report says so explicitly. EN 1993 steel is a
+  Phase 2 open decision; a documented boundary beats a half-feature.</li>
+<li>The EC5 engine itself (k_mod/k_def/k_h tables, formula-level checks) was
+  verified in VC-10; this case verifies the <em>integration</em>: unit conversion
+  of the load takeoff, dead/live separation, library characteristic data,
+  selection loop, CF plumbing, and reporting.</li>
+</ul>
+<hr><p style="font-size:.85rem">Every case in this manual is pinned as an
+automated regression test that runs on every build — no future change can
+silently break a verified result. © 2026 Hesham Salama.</p>
+</div></body></html>

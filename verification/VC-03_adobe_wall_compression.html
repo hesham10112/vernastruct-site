@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VC-03 — Adobe Bearing Wall: Compression, Out-of-Plane Bending, Shear (SBC 902-2024 §806) — VernaStruct Verification Manual</title>
+<link rel="icon" type="image/png" href="../assets/icon.png">
+<style>
+:root{--bg:#1a202c;--panel:#232b3b;--ink:#e8e6e1;--dim:#9aa3b2;
+      --brick:#c4945a;--key:#e8c478;--line:#33405a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.65 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:32px 22px 64px}
+a{color:var(--key);text-decoration:none} a:hover{text-decoration:underline}
+h1{font-size:1.7rem;color:var(--key);letter-spacing:-.01em;line-height:1.3}
+h2{font-size:1.25rem;color:var(--brick);margin-top:2em}
+h3{font-size:1.05rem;color:var(--ink)}
+strong{color:var(--ink)}
+p,li{color:var(--dim)}
+code{background:var(--panel);border:1px solid var(--line);border-radius:4px;
+  padding:.08em .35em;font-size:.9em;color:var(--key)}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  padding:14px 16px;overflow-x:auto}
+pre code{background:none;border:none;padding:0;color:var(--ink)}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.92em}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left}
+th{background:var(--panel);color:var(--key)}
+td{color:var(--dim)} td strong{color:var(--ink)}
+hr{border:none;border-top:1px solid var(--line);margin:2em 0}
+.topbar{display:flex;align-items:center;gap:12px;margin-bottom:26px;
+  padding-bottom:18px;border-bottom:1px solid var(--line)}
+.topbar img{width:40px;height:40px;border-radius:9px}
+.topbar .t{font-weight:700;color:var(--ink)}
+.topbar .s{color:var(--dim);font-size:.85rem}
+.topbar a.home{margin-left:auto;font-size:.9rem}
+blockquote{border-left:3px solid var(--brick);margin:1em 0;
+  padding:.2em 1em;color:var(--dim)}
+</style></head><body><div class="wrap">
+<div class="topbar">
+  <img src="../assets/icon.png" alt="VernaStruct">
+  <div><div class="t">VernaStruct</div>
+  <div class="s">Verification Manual</div></div>
+  <a class="home" href="index.html">Manual index</a>
+  <a class="home" href="../index.html">vernastruct.com</a>
+</div>
+<h1>VC-03 — Adobe Bearing Wall: Compression, Out-of-Plane Bending, Shear (SBC 902-2024 §806)</h1>
+<p><strong>Module:</strong> <code>vernastruct.modules.walls.service.WallDesignService</code>
+<strong>Code basis:</strong> SBC 902-2024 §806 (unburned clay masonry / adobe), TMS 402 simplified
+axial capacity, ASCE 41 / ICOMOS ISCARSAH damage-factor capacity reduction,
+SBC 902-2024 §705.2 heritage lateral-load reduction.
+<strong>Status:</strong> ✅ PASS — software matches hand calculation exactly <em>after fixing a
+defect this case uncovered (see §5)</em>.</p>
+<hr>
+<h2>1. Problem statement</h2>
+<p>An <strong>existing</strong> single-storey adobe bearing wall in <strong>moderate</strong> condition
+carries a roof line load and a wind pressure. This case exercises the full
+heritage chain: damage-factor reduction, the §705.2 lateral reduction, the
+§806.3 H/t limit, and (by confirming it is <em>not</em> binding) the §806.7 shear cap.</p>
+<table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Symbol</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Wall length</td>
+<td>L</td>
+<td>4.00 m</td>
+</tr>
+<tr>
+<td>Wall height</td>
+<td>h</td>
+<td>3.00 m</td>
+</tr>
+<tr>
+<td>Wall thickness</td>
+<td>t</td>
+<td>0.55 m</td>
+</tr>
+<tr>
+<td>Material</td>
+<td>—</td>
+<td>Mud brick / Adobe (AlUla handmade)</td>
+</tr>
+<tr>
+<td>Compressive strength</td>
+<td>f_m</td>
+<td>0.12 MPa (HMS AlUla 2024 rupture tests)</td>
+</tr>
+<tr>
+<td>Shear strength</td>
+<td>f_v</td>
+<td>0.07 MPa</td>
+</tr>
+<tr>
+<td>Design state / damage</td>
+<td>—</td>
+<td>Existing / <strong>Moderate</strong></td>
+</tr>
+<tr>
+<td>Damage reduction factor</td>
+<td>k_d</td>
+<td>0.75 (ASCE 41 / ISCARSAH)</td>
+</tr>
+<tr>
+<td>Axial line load (roof)</td>
+<td>p</td>
+<td>0.80 t/m</td>
+</tr>
+<tr>
+<td>Wind pressure (SBC 301 basis)</td>
+<td>w</td>
+<td>0.50 kPa</td>
+</tr>
+<tr>
+<td>Heritage lateral reduction</td>
+<td>—</td>
+<td>§705.2 → 75% applied</td>
+</tr>
+<tr>
+<td>Storeys</td>
+<td>—</td>
+<td>1 (H/t ≤ 6 per §806.3)</td>
+</tr>
+<tr>
+<td>Moisture protection</td>
+<td>—</td>
+<td>Provided (§806.2 satisfied)</td>
+</tr>
+</tbody>
+</table>
+<p>Unit convention: the walls module converts kN → tonne with <strong>9.81</strong> kN/t
+(hardcoded in <code>service.py</code>), not <code>core.units.TON_TO_KN = 9.80665</code>. Hand-calc
+tonne values below use 9.81 to match. Utilization ratios are unaffected
+(the factor cancels). Unifying this convention is a known cleanup item.</p>
+<h2>2. Hand calculation</h2>
+<p><strong>Effective strengths (damage factor k_d = 0.75):</strong></p>
+<pre><code>f_m,eff = 0.12 × 0.75 = 0.09 MPa
+f_v,eff = 0.07 × 0.75 = 0.0525 MPa
+§806.7 cap check: 0.0525 MPa &lt; 0.0827 MPa → cap NOT binding ✓
+</code></pre>
+<p><strong>Slenderness (§806.3, single storey):</strong></p>
+<pre><code>h/t = 3.00 / 0.55 = 5.45455 ≤ 6 → OK
+</code></pre>
+<p><strong>Axial (TMS 402 simplified):</strong></p>
+<pre><code>A     = L t = 4.00 × 0.55 = 2.20 m²
+P_cap = 0.80 f_m,eff A (1 − (h/(40t))²)
+      = 0.80 × 0.09e6 × 2.20 × (1 − (3.00/22.0)²)
+      = 158 400 × 0.981405 = 155 454.5 N = 155.455 kN = 15.8465 t
+P     = p L = 0.80 × 4.00 = 3.20 t
+util  = 3.20 / 15.8465 = 0.20194   ← governs
+</code></pre>
+<p><strong>Out-of-plane bending (per metre width, applied wind = 0.50 × 0.75 = 0.375 kPa):</strong></p>
+<pre><code>M = w h²/8 = 0.375 × 3.00²/8 = 0.421875 kN·m/m = 0.0430046 t·m/m
+S = t²/6 = 0.55²/6 = 0.0504167 m³/m
+M_cap = f_m,eff × S = 90 kPa × 0.0504167 = 4.5375 kN·m/m = 0.4625382 t·m/m
+util  = 0.421875 / 4.5375 = 0.09298
+</code></pre>
+<p><strong>In-plane shear:</strong></p>
+<pre><code>V     = w (h/2) L = 0.375 × 1.50 × 4.00 = 2.25 kN = 0.2293578 t
+V_cap = f_v,eff A = 52.5 kPa × 2.20 = 115.50 kN = 11.77370 t
+util  = 2.25 / 115.50 = 0.01948
+</code></pre>
+<h2>3. Results comparison</h2>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Hand calc</th>
+<th>Software (<code>WallDesignService</code>)</th>
+<th>Match</th>
+<th>Pass?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Slenderness h/t</td>
+<td>5.45455</td>
+<td>5.45455</td>
+<td>✅ exact</td>
+<td>≤ 6 → <strong>PASS</strong></td>
+</tr>
+<tr>
+<td>Axial P_applied</td>
+<td>3.20000 t</td>
+<td>3.20000 t</td>
+<td>✅ exact</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Axial P_capacity</td>
+<td>15.8465 t</td>
+<td>15.8465 t</td>
+<td>✅ exact</td>
+<td>util 0.202 → <strong>PASS</strong></td>
+</tr>
+<tr>
+<td>Bending M_applied</td>
+<td>0.0430046 t·m/m</td>
+<td>0.0430046 t·m/m</td>
+<td>✅ exact</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Bending M_capacity</td>
+<td>0.4625382 t·m/m</td>
+<td>0.4625382 t·m/m</td>
+<td>✅ exact (after fix, §5)</td>
+<td>util 0.093 → <strong>PASS</strong></td>
+</tr>
+<tr>
+<td>Shear V_applied</td>
+<td>0.2293578 t</td>
+<td>0.2293578 t</td>
+<td>✅ exact</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Shear V_capacity</td>
+<td>11.77370 t</td>
+<td>11.77370 t</td>
+<td>✅ exact</td>
+<td>util 0.019 → <strong>PASS</strong></td>
+</tr>
+<tr>
+<td>§806.7 shear cap</td>
+<td>not binding</td>
+<td><code>adobe_shear_cap_applied=False</code></td>
+<td>✅</td>
+<td>—</td>
+</tr>
+<tr>
+<td>§705.2 reduction</td>
+<td>0.375 kPa</td>
+<td><code>lateral_reduction_applied=True</code></td>
+<td>✅</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>Axial compression governs at 20% utilization — a healthy margin typical of
+massive adobe walls, where slenderness and moisture, not stress, are the real
+constraints.</p>
+<h2>4. Reproducing this check</h2>
+<pre><code class="language-python">from vernastruct.modules.walls.models import WallInput
+from vernastruct.modules.walls.service import WallDesignService
+
+result = WallDesignService().design(WallInput(
+    design_state=&quot;Existing&quot;, existing_damage=&quot;Moderate&quot;,
+    length_m=4.0, height_m=3.0, thickness_m=0.55,
+    material_id=&quot;mud_brick&quot;,
+    axial_load_ton_per_m=0.80, lateral_load_kPa=0.50,
+    moisture_protection_provided=True,
+))
+assert result.ok
+</code></pre>
+<p>Pinned as
+<a href="../tests/test_verification_cases.py"><code>tests/test_verification_cases.py::test_vc03_adobe_wall_compression</code></a>.</p>
+<h2>5. Defect found and fixed by this verification case</h2>
+<p>The first run of this hand calculation exposed a <strong>units defect</strong> in
+<code>walls/service.py</code>: the out-of-plane bending capacity was computed as
+<code>f_m [MPa] × 1e6 × S [m³/m]</code>, which yields <strong>N·m/m</strong>, but the value was
+treated as <strong>kN·m/m</strong> — overstating bending capacity by a factor of 1000
+(software reported M_cap = 462.5 t·m/m against the correct 0.4625 t·m/m).
+The error was in the unconservative direction: the out-of-plane bending check
+could never realistically fail. The pre-existing unit test only asserted
+<code>M_capacity &gt; 0</code> and could not catch it.</p>
+<p><strong>Fix (2026-07-09):</strong> conversion corrected to <code>f_m × 1e3 × S</code> (kPa × m³ = kN·m);
+all 72 tests pass and the exact-match comparison above is post-fix. The
+in-plane shear path was checked for the same class of error and is correct.</p>
+<p>This is precisely why the verification library exists — and why every case is
+pinned as a regression test.</p>
+<hr><p style="font-size:.85rem">Every case in this manual is pinned as an
+automated regression test that runs on every build — no future change can
+silently break a verified result. © 2026 Hesham Salama.</p>
+</div></body></html>

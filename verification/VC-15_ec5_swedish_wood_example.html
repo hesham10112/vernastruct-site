@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VC-15 — EC5 Joist vs Swedish Wood Vol. 3 (Examples 3.1 + 7.1) — VernaStruct Verification Manual</title>
+<link rel="icon" type="image/png" href="../assets/icon.png">
+<style>
+:root{--bg:#1a202c;--panel:#232b3b;--ink:#e8e6e1;--dim:#9aa3b2;
+      --brick:#c4945a;--key:#e8c478;--line:#33405a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.65 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:32px 22px 64px}
+a{color:var(--key);text-decoration:none} a:hover{text-decoration:underline}
+h1{font-size:1.7rem;color:var(--key);letter-spacing:-.01em;line-height:1.3}
+h2{font-size:1.25rem;color:var(--brick);margin-top:2em}
+h3{font-size:1.05rem;color:var(--ink)}
+strong{color:var(--ink)}
+p,li{color:var(--dim)}
+code{background:var(--panel);border:1px solid var(--line);border-radius:4px;
+  padding:.08em .35em;font-size:.9em;color:var(--key)}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  padding:14px 16px;overflow-x:auto}
+pre code{background:none;border:none;padding:0;color:var(--ink)}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.92em}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left}
+th{background:var(--panel);color:var(--key)}
+td{color:var(--dim)} td strong{color:var(--ink)}
+hr{border:none;border-top:1px solid var(--line);margin:2em 0}
+.topbar{display:flex;align-items:center;gap:12px;margin-bottom:26px;
+  padding-bottom:18px;border-bottom:1px solid var(--line)}
+.topbar img{width:40px;height:40px;border-radius:9px}
+.topbar .t{font-weight:700;color:var(--ink)}
+.topbar .s{color:var(--dim);font-size:.85rem}
+.topbar a.home{margin-left:auto;font-size:.9rem}
+blockquote{border-left:3px solid var(--brick);margin:1em 0;
+  padding:.2em 1em;color:var(--dim)}
+</style></head><body><div class="wrap">
+<div class="topbar">
+  <img src="../assets/icon.png" alt="VernaStruct">
+  <div><div class="t">VernaStruct</div>
+  <div class="s">Verification Manual</div></div>
+  <a class="home" href="index.html">Manual index</a>
+  <a class="home" href="../index.html">vernastruct.com</a>
+</div>
+<h1>VC-15 — EC5 Joist vs Swedish Wood Vol. 3 (Examples 3.1 + 7.1)</h1>
+<p><strong>Module:</strong> <code>vernastruct.codes.ec5.check_rect_timber_beam_ec5</code>
+<strong>Cross-check source (task 2.2):</strong> <em>Design of timber structures — Volume 3:
+Examples</em>, 3rd English edition 2022, Swedish Forest Industries Federation
+(Swedish Wood) — the official companion to the Eurocode 5 textbook used in
+European university courses; this edition uses <strong>original Eurocode values,
+no national annex</strong>. Free download:
+<a href="https://www.swedishwood.com/publications/list_of_swedish_woods_publications/design-of-timber-structures/">https://www.swedishwood.com/publications/list_of_swedish_woods_publications/design-of-timber-structures/</a>
+Examples used: <strong>3.1</strong> (straight timber joist, ULS bending + shear) and
+<strong>7.1</strong> (same joist, SLS instantaneous + final deflection).
+<strong>Status:</strong> ✅ PASS — and this case <strong>caught defect #5</strong>: our EC5 checks
+omitted the EN 1995-1-1 §6.1.7 crack factor k_cr (see §4).</p>
+<hr>
+<h2>1. Published inputs (both examples, same joist)</h2>
+<table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Section</td>
+<td>45 × 220 mm, strength class C24 (f_m,k = 24, f_v,k = 4.0 MPa — EN 338:2016, E_0,mean = 11 GPa)</td>
+</tr>
+<tr>
+<td>Span / spacing</td>
+<td>4.5 m / 0.6 m</td>
+</tr>
+<tr>
+<td>Ex 3.1 load</td>
+<td>q_dim = 3.3 kN/m² <strong>already factored</strong> → q_d = 0.6 × 3.3 = 2.0 kN/m</td>
+</tr>
+<tr>
+<td>Ex 7.1 loads</td>
+<td>characteristic g_k = 0.5, q_k = 2.0 kN/m² (ψ₂ = 0.3)</td>
+</tr>
+<tr>
+<td>Service class</td>
+<td>1, medium-term → k_mod = 0.80, k_def = 0.60; γ_M = 1.3; k_h = 1.0</td>
+</tr>
+<tr>
+<td>Shear</td>
+<td><strong>k_cr = 0.67</strong> (§6.1.7): V_Rd = (2/3)·k_cr·A·f_v,d</td>
+</tr>
+</tbody>
+</table>
+<h2>2. Published results vs software — Example 3.1 (ULS)</h2>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Published</th>
+<th>VernaStruct</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>f_m,d</td>
+<td>14.8 MPa</td>
+<td>14.769</td>
+<td>pub rounds</td>
+</tr>
+<tr>
+<td>M_Ed</td>
+<td>5.1 kN·m</td>
+<td>5.0625</td>
+<td>pub uses rounded q_d</td>
+</tr>
+<tr>
+<td>W required</td>
+<td>345·10⁻⁶ m³</td>
+<td>section W = 363·10⁻⁶ passes (σ 13.95 &lt; 14.77)</td>
+<td>h_req 214 → 220 chosen</td>
+</tr>
+<tr>
+<td>V_Ed</td>
+<td>4.5 kN</td>
+<td>4.500</td>
+<td>exact</td>
+</tr>
+<tr>
+<td>f_v,d</td>
+<td>2.46 MPa</td>
+<td>2.4615</td>
+<td>exact</td>
+</tr>
+<tr>
+<td><strong>V_Rd (with k_cr)</strong></td>
+<td><strong>10.9 kN</strong></td>
+<td>util_shear = V_Ed/V_Rd matches to 5 s.f. (0.41342 vs 4.5/10.885 = 0.41341)</td>
+<td><strong>the k_cr check</strong></td>
+</tr>
+</tbody>
+</table>
+<h2>3. Published results vs software — Example 7.1 (SLS)</h2>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Published</th>
+<th>VernaStruct</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>I</td>
+<td>39.93·10⁻⁶ m⁴</td>
+<td>39.930·10⁻⁶</td>
+<td>exact</td>
+</tr>
+<tr>
+<td>w_inst,G</td>
+<td>3.6 mm</td>
+<td>3.6469</td>
+<td>pub rounds</td>
+</tr>
+<tr>
+<td>w_inst,Q</td>
+<td>14.6 mm</td>
+<td>14.5874</td>
+<td>pub rounds</td>
+</tr>
+<tr>
+<td>w_inst total</td>
+<td>≈ ℓ/250 (18.2 mm)</td>
+<td>18.234</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>w_fin = w_G(1+k_def) + w_Q(1+ψ₂k_def)</td>
+<td>≈ 22.8 mm (ℓ/200)</td>
+<td>23.048</td>
+<td>pub sums rounded intermediates (5.8 + 17)</td>
+</tr>
+</tbody>
+</table>
+<p>The quasi-permanent creep combination implemented for VC-13 reproduces the
+Swedish Wood final-deflection method exactly (they present the identical
+formula, including the E_mean,fin = E/(1+k_def) equivalence).</p>
+<h2>4. Defect caught: missing k_cr (EN 1995-1-1 §6.1.7, A1:2008)</h2>
+<p>The published shear capacity V_Rd = (2/3)·<strong>k_cr</strong>·A·f_v,d uses the crack
+factor k_cr = 0.67 for solid timber — shear stress must be computed on an
+effective width b_ef = k_cr·b to account for drying cracks. <strong>Both our EC5
+checks (round and rectangular) omitted it</strong>, understating shear utilisation
+by 1/0.67 ≈ 1.49×. This never flipped a verdict in our cases (roof-joist
+shear utilisations are ~0.1–0.4), but it is exactly the kind of
+unconservative gap the verification library exists to catch — the fifth
+real defect found this way.</p>
+<p>Fix: <code>k_cr</code> parameter on both checks, <strong>default 0.67</strong> (EN recommended
+value, NA-overridable; pass 1.0 to disable). VC-10 and VC-12 pinned shear
+values updated accordingly (τ_d now on A_ef = k_cr·A); VC-13 passes
+k_cr = 1.0 because its older UK source predates the amendment — the
+difference between those two published sources is itself documented here.</p>
+<p>Pinned as <code>tests/test_codes.py::test_vc15_uls_matches_swedish_wood_example_3_1</code>
+and <code>::test_vc15_sls_matches_swedish_wood_example_7_1</code>.</p>
+<hr><p style="font-size:.85rem">Every case in this manual is pinned as an
+automated regression test that runs on every build — no future change can
+silently break a verified result. © 2026 Hesham Salama.</p>
+</div></body></html>
