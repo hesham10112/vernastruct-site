@@ -1,401 +1,685 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>VernaStruct — Structural Design for Vernacular Architecture</title>
 <meta name="description" content="Code-referenced structural assessment and design for heritage buildings: adobe, traditional timber, stone masonry. NDS/SBC and Eurocode profiles, heritage damage factors, defensible PDF reports.">
 <link rel="icon" type="image/png" href="assets/icon.png">
 <style>
-
-/* ---------- tokens: light default, dark via media query, both overridable by data-theme ---------- */
-:root{
-  --bg:#e9e3d3; --panel:#f7f3e8; --ink:#221b12; --dim:#6b5d47; --line:#cfc3a4;
-  --terracotta:#b5551f; --teal:#1f6b5c; --good:#4f7a35; --bad:#a5311f;
-  --shot-bg:#fffdf8; --stamp-ink:#a5311f;
-  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
-  --sans:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-  --mono:ui-monospace,"SF Mono","Cascadia Code","Roboto Mono",Menlo,Consolas,monospace;
-}
-@media (prefers-color-scheme: dark){
-  :root{
-    --bg:#16120d; --panel:#211a12; --ink:#ece1cb; --dim:#a8967a; --line:#3c3122;
-    --terracotta:#d97a3f; --teal:#45ab99; --good:#8fb86a; --bad:#d1584a;
-    --shot-bg:#ece4d1; --stamp-ink:#d1584a;
+  :root {
+    --bg: #0B0E14;
+    --ink: #F2EFE9;
+    --ink-2: #A8A79E;
+    --ink-3: #6E6E66;
+    --amber: #E8A45C;
+    --amber-deep: #C98A4B;
+    --indigo: #2A3550;
+    --pass: #6FCF8E;
+    --fail: #E77B6A;
+    --glass: rgba(255,255,255,.055);
+    --glass-strong: rgba(255,255,255,.09);
+    --edge: rgba(255,255,255,.16);
+    --edge-bright: rgba(255,255,255,.38);
+    --r-lg: 26px;
+    --r-md: 18px;
+    --r-sm: 12px;
+    --display: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+    --ui: system-ui, "Segoe UI", -apple-system, sans-serif;
+    --mono: Consolas, "SF Mono", Menlo, monospace;
   }
-}
-:root[data-theme="dark"]{
-  --bg:#16120d; --panel:#211a12; --ink:#ece1cb; --dim:#a8967a; --line:#3c3122;
-  --terracotta:#d97a3f; --teal:#45ab99; --good:#8fb86a; --bad:#d1584a;
-  --shot-bg:#ece4d1; --stamp-ink:#d1584a;
-}
-:root[data-theme="light"]{
-  --bg:#e9e3d3; --panel:#f7f3e8; --ink:#221b12; --dim:#6b5d47; --line:#cfc3a4;
-  --terracotta:#b5551f; --teal:#1f6b5c; --good:#4f7a35; --bad:#a5311f;
-  --shot-bg:#fffdf8; --stamp-ink:#a5311f;
-}
 
-*{margin:0;padding:0;box-sizing:border-box}
-html{background:var(--bg)}
-body{background:var(--bg);color:var(--ink);font:16px/1.65 var(--sans);
-  -webkit-font-smoothing:antialiased}
-a{color:var(--teal)}
-a:focus-visible,button:focus-visible{outline:2px solid var(--terracotta);outline-offset:3px}
-::selection{background:var(--terracotta);color:var(--shot-bg)}
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; background: var(--bg); }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
 
-.measure{max-width:62ch}
-.wrap{max-width:1000px;margin:0 auto;padding:0 24px}
-h1,h2,h3{font-family:var(--serif);text-wrap:balance;font-weight:400}
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--ui);
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
 
-/* ---------- title block / sheet numbering ---------- */
-.eyebrow{font:600 .72rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;
-  color:var(--terracotta);display:flex;align-items:center;gap:10px;margin-bottom:14px}
-.eyebrow::after{content:"";flex:1;height:1px;background:var(--line)}
+  a { color: inherit; }
+  ::selection { background: var(--amber-deep); color: #14100A; }
 
-/* ---------- hero ---------- */
-.hero{padding:88px 0 60px;border-bottom:1px solid var(--line)}
-.hero .grid2{display:grid;grid-template-columns:1.05fr 1fr;gap:56px;align-items:center}
-.wordmark{font:400 3rem/1.05 var(--serif);letter-spacing:-.01em}
-.wordmark .struct{color:var(--terracotta)}
-.tagline{margin-top:20px;font-size:1.14rem;color:var(--dim);line-height:1.6}
-.tagline b{color:var(--ink);font-weight:600}
-.cta{margin-top:32px;display:flex;gap:12px;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;
-  font:600 .95rem/1 var(--sans);border-radius:3px;border:1px solid transparent;
-  cursor:pointer;transition:background .15s,border-color .15s,color .15s}
-.btn-primary{background:var(--terracotta);color:var(--shot-bg)}
-.btn-primary:hover{background:var(--teal)}
-.btn-ghost{border-color:var(--line);color:var(--ink)}
-.btn-ghost:hover{border-color:var(--terracotta);color:var(--terracotta)}
-.meta{margin-top:18px;font:.82rem/1 var(--mono);color:var(--dim);letter-spacing:.02em}
-.meta span+span::before{content:" · "}
+  /* -- Luminous desert-night backdrop --------------------------- */
+  .backdrop {
+    position: fixed; inset: 0; z-index: -2;
+    background:
+      radial-gradient(52vw 40vh at 82% -6%,  rgba(232,164,92,.20), transparent 62%),
+      radial-gradient(40vw 34vh at 8% 24%,   rgba(42,53,80,.55),   transparent 65%),
+      radial-gradient(46vw 40vh at 70% 74%,  rgba(201,138,75,.11), transparent 60%),
+      radial-gradient(34vw 30vh at 22% 96%,  rgba(42,53,80,.4),    transparent 65%),
+      var(--bg);
+  }
+  .backdrop::after {
+    content: ""; position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(242,239,233,.028) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(242,239,233,.028) 1px, transparent 1px);
+    background-size: 72px 72px;
+    mask-image: radial-gradient(80vw 90vh at 50% 30%, #000 30%, transparent 85%);
+    -webkit-mask-image: radial-gradient(80vw 90vh at 50% 30%, #000 30%, transparent 85%);
+  }
 
-.rendering{width:100%;height:auto;overflow:visible}
-.dim-line,.dim-tick,.centerline,.leader{stroke:var(--dim);stroke-width:1}
-.dim-line{stroke-dasharray:4 3}
-.centerline{stroke-dasharray:9 3 2 3}
-.outline{stroke:var(--ink);stroke-width:1.6;fill:none}
-.pier{fill:none;stroke:var(--ink);stroke-width:1.6}
-.hatch{stroke:var(--dim);stroke-width:.8}
-.dim-text{font:11px/1 var(--mono);fill:var(--dim);letter-spacing:.02em}
-.dim-bg{fill:var(--bg)}
-.stamp-ring{fill:none;stroke:var(--stamp-ink);stroke-width:1.4}
-.stamp-text{fill:var(--stamp-ink);font-family:var(--mono);text-anchor:middle}
-@media (prefers-reduced-motion: no-preference){
-  .draw-in{stroke-dasharray:900;stroke-dashoffset:900;
-    animation:draw 1.1s ease-out forwards}
-  .draw-in.d1{animation-delay:.15s} .draw-in.d2{animation-delay:.35s}
-  .draw-in.d3{animation-delay:.55s} .draw-in.d4{animation-delay:.7s}
-  .stamp{opacity:0;animation:stampfall .5s cubic-bezier(.2,1.6,.4,1) forwards;
-    animation-delay:1.05s;transform-origin:480px 322px}
-  @keyframes draw{to{stroke-dashoffset:0}}
-  @keyframes stampfall{0%{opacity:0;transform:scale(1.6) rotate(-14deg)}
-    100%{opacity:1;transform:scale(1) rotate(-14deg)}}
-}
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
 
-/* ---------- sheets ---------- */
-.sheet{padding:64px 0;border-bottom:1px solid var(--line)}
-h2{font-size:1.65rem}
-.lead{color:var(--dim);margin-top:10px;margin-bottom:38px}
+  /* -- Glass primitives ----------------------------------------- */
+  .glass {
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(22px) saturate(1.5);
+    backdrop-filter: blur(22px) saturate(1.5);
+    border: 1px solid var(--edge);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.22),
+      inset 0 -1px 0 rgba(0,0,0,.25),
+      0 18px 48px rgba(0,0,0,.42);
+  }
+  .glass-quiet {
+    background: rgba(255,255,255,.035);
+    -webkit-backdrop-filter: blur(14px) saturate(1.3);
+    backdrop-filter: blur(14px) saturate(1.3);
+    border: 1px solid rgba(255,255,255,.10);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.13), 0 10px 30px rgba(0,0,0,.3);
+  }
 
-/* spec-sheet rows (capabilities) */
-.spec{display:grid;grid-template-columns:repeat(2,1fr);gap:0 40px}
-.spec-row{border-top:1px solid var(--line);padding:20px 0;display:grid;
-  grid-template-columns:96px 1fr;gap:16px}
-.spec-row:nth-of-type(1),.spec-row:nth-of-type(2){border-top:none}
-.spec-tag{font:600 .68rem/1.3 var(--mono);letter-spacing:.08em;color:var(--teal);
-  text-transform:uppercase;padding-top:3px}
-.spec-row h3{font-size:1.05rem;color:var(--ink);margin-bottom:5px}
-.spec-row p{color:var(--dim);font-size:.94rem}
+  /* -- Nav ------------------------------------------------------ */
+  nav {
+    position: sticky; top: 18px; z-index: 50;
+    display: flex; justify-content: center;
+    padding: 0 24px;
+  }
+  .nav-pill {
+    display: flex; align-items: center; gap: 26px;
+    border-radius: 999px;
+    padding: 10px 26px;
+  }
+  .wordmark {
+    font-family: var(--display); font-size: 19px; letter-spacing: .02em;
+    color: var(--ink); text-decoration: none; white-space: nowrap;
+  }
+  .wordmark b { color: var(--amber); font-weight: 700; }
+  .nav-links { display: flex; gap: 20px; }
+  .nav-links a {
+    color: var(--ink-2); text-decoration: none; font-size: 13.5px;
+    transition: color .18s ease;
+  }
+  .nav-links a:hover, .nav-links a:focus-visible { color: var(--ink); }
+  a:focus-visible, button:focus-visible {
+    outline: 2px solid var(--amber); outline-offset: 3px; border-radius: 4px;
+  }
+  @media (max-width: 640px) { .nav-links { display: none; } }
 
-/* screenshots framed as extracted sheets */
-.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px}
-figure{margin:0}
-.shot-frame{background:var(--shot-bg);border:1px solid var(--line);border-radius:2px;
-  overflow:hidden;box-shadow:0 14px 30px -18px rgba(0,0,0,.5)}
-.shot-frame img{width:100%;display:block}
-figcaption{margin-top:10px;font-size:.86rem;color:var(--dim)}
-figcaption b{color:var(--ink);font-family:var(--mono);font-size:.78rem;
-  letter-spacing:.03em}
+  /* -- Hero ----------------------------------------------------- */
+  header.hero {
+    padding: 96px 0 72px;
+    display: grid; grid-template-columns: 1.25fr .75fr; gap: 48px;
+    align-items: center;
+  }
+  @media (max-width: 880px) { header.hero { grid-template-columns: 1fr; padding-top: 72px; } }
 
-/* verification: reuse the product's own report-table grammar */
-table.vtable{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:8px}
-table.vtable caption{text-align:left;font:600 .7rem/1 var(--mono);letter-spacing:.1em;
-  text-transform:uppercase;color:var(--dim);margin-bottom:10px}
-table.vtable th{background:var(--teal);color:var(--shot-bg);text-align:left;
-  padding:9px 12px;font:600 .78rem/1 var(--sans);letter-spacing:.02em}
-table.vtable td{padding:9px 12px;border-bottom:1px solid var(--line);color:var(--dim)}
-table.vtable td.status{font:600 .78rem/1 var(--mono);color:var(--good);
-  white-space:nowrap}
-table.vtable tr:hover td{color:var(--ink)}
-.tnum{font-variant-numeric:tabular-nums;font-family:var(--mono)}
-.tbl-wrap{overflow-x:auto}
+  .eyebrow {
+    font-size: 12px; letter-spacing: .22em; text-transform: uppercase;
+    color: var(--amber); margin-bottom: 22px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .eyebrow::after { content: ""; height: 1px; width: 64px; background: linear-gradient(90deg, var(--amber-deep), transparent); }
 
-.stats{display:flex;gap:0;margin-top:30px;border-top:1px solid var(--line);
-  flex-wrap:wrap}
-.stat{flex:1 1 140px;padding:18px 20px 0;border-left:1px solid var(--line)}
-.stat:first-child{border-left:none;padding-left:0}
-.stat b{display:block;font:400 2.2rem/1 var(--serif);color:var(--terracotta);
-  font-variant-numeric:tabular-nums}
-.stat span{font-size:.82rem;color:var(--dim)}
+  h1 {
+    font-family: var(--display);
+    font-size: clamp(40px, 6vw, 66px);
+    line-height: 1.06; font-weight: 400;
+    margin: 0 0 26px; text-wrap: balance;
+  }
+  h1 b { color: var(--amber); font-weight: 400; }
 
-/* beta */
-.beta-box{display:grid;grid-template-columns:1fr auto;gap:32px;align-items:center}
-@media (max-width:640px){.beta-box{grid-template-columns:1fr}}
+  .lede { color: var(--ink-2); font-size: 17.5px; max-width: 52ch; margin: 0 0 34px; }
+  .lede b { color: var(--ink); font-weight: 600; }
 
-/* title block footer */
-footer{padding:44px 0 60px}
-.titleblock{border:1px solid var(--line);display:grid;
-  grid-template-columns:1.3fr 1fr 1fr;font-size:.85rem}
-.titleblock>div{padding:16px 20px;border-left:1px solid var(--line)}
-.titleblock>div:first-child{border-left:none}
-.titleblock .k{font:600 .68rem/1 var(--mono);letter-spacing:.08em;
-  text-transform:uppercase;color:var(--dim);margin-bottom:6px}
-.titleblock .v{color:var(--ink)}
-.disclaimer{margin-top:22px;padding:16px 18px;border-left:3px solid var(--terracotta);
-  background:var(--panel);color:var(--dim);font-size:.86rem;line-height:1.55}
-.copyright{margin-top:20px;color:var(--dim);font-size:.8rem}
-@media (max-width:720px){
-  .titleblock{grid-template-columns:1fr}
-  .titleblock>div{border-left:none;border-top:1px solid var(--line)}
-  .titleblock>div:first-child{border-top:none}
-  .hero .grid2{grid-template-columns:1fr}
-  .spec{grid-template-columns:1fr}
-  .spec-row:nth-of-type(2){border-top:1px solid var(--line)}
-  .wordmark{font-size:2.3rem}
-}
+  .cta-row { display: flex; gap: 14px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 9px;
+    border-radius: 999px; padding: 12px 26px;
+    font-size: 14.5px; font-weight: 600; text-decoration: none;
+    transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+    cursor: pointer;
+  }
+  .btn-amber {
+    color: #14100A;
+    background: linear-gradient(180deg, #F2BB7B, var(--amber) 55%, var(--amber-deep));
+    border: 1px solid rgba(255,255,255,.35);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 10px 26px rgba(232,164,92,.28);
+  }
+  .btn-amber:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 16px 34px rgba(232,164,92,.36); }
+  .btn-glass { color: var(--ink); border-radius: 999px; }
+  .btn-glass:hover { transform: translateY(-2px); background: var(--glass-strong); }
+
+  .meta-row { margin-top: 18px; font: 12.5px/1 var(--mono); color: var(--ink-3); letter-spacing: .02em; }
+  .meta-row span + span::before { content: " \00b7 "; }
+
+  /* floating inspection stamp */
+  .stamp {
+    justify-self: center;
+    border-radius: var(--r-lg);
+    padding: 30px 34px;
+    text-align: center;
+    transform: rotate(2.5deg);
+    max-width: 300px;
+  }
+  .stamp .ring {
+    width: 118px; height: 118px; margin: 0 auto 18px;
+    border-radius: 50%;
+    border: 2px solid var(--pass);
+    display: grid; place-items: center;
+    color: var(--pass);
+    font-family: var(--mono); font-size: 11px; letter-spacing: .1em;
+    box-shadow: inset 0 0 22px rgba(111,207,142,.16), 0 0 34px rgba(111,207,142,.12);
+  }
+  .stamp .ring span { display: block; font-size: 21px; letter-spacing: 0; font-weight: 700; }
+  .stamp p { margin: 0; color: var(--ink-2); font-size: 13px; }
+  .stamp p b { color: var(--ink); }
+
+  /* -- Stats strip ---------------------------------------------- */
+  .stats {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    border-radius: var(--r-lg); overflow: hidden;
+    margin-bottom: 96px;
+  }
+  @media (max-width: 720px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+  .stat {
+    padding: 26px 22px; text-align: center;
+    border-right: 1px solid rgba(255,255,255,.08);
+  }
+  .stat:last-child { border-right: none; }
+  @media (max-width: 720px) { .stat:nth-child(2) { border-right: none; } .stat:nth-child(-n+2) { border-bottom: 1px solid rgba(255,255,255,.08); } }
+  .stat .n {
+    font-family: var(--display); font-size: 38px; color: var(--amber);
+    font-variant-numeric: tabular-nums; line-height: 1.1;
+  }
+  .stat .l { font-size: 12.5px; color: var(--ink-2); letter-spacing: .06em; text-transform: uppercase; margin-top: 6px; }
+
+  /* -- Sections ------------------------------------------------- */
+  section { margin-bottom: 110px; scroll-margin-top: 96px; }
+  .sec-head { max-width: 62ch; margin-bottom: 44px; }
+  .sec-head h2 {
+    font-family: var(--display); font-weight: 400;
+    font-size: clamp(28px, 3.6vw, 40px); line-height: 1.15;
+    margin: 0 0 14px; text-wrap: balance;
+  }
+  .sec-head p { color: var(--ink-2); margin: 0; }
+
+  /* capability cards */
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  @media (max-width: 880px) { .cards { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 580px) { .cards { grid-template-columns: 1fr; } }
+  .card {
+    border-radius: var(--r-md); padding: 26px 24px;
+    transition: transform .22s ease, background .22s ease, border-color .22s ease;
+  }
+  .card:hover { transform: translateY(-4px); background: var(--glass-strong); border-color: var(--edge-bright); }
+  .card .glyph {
+    font-family: var(--mono); font-size: 20px; color: var(--amber);
+    display: inline-grid; place-items: center;
+    width: 44px; height: 44px; border-radius: 12px;
+    background: rgba(232,164,92,.10);
+    border: 1px solid rgba(232,164,92,.25);
+    margin-bottom: 16px;
+  }
+  .card h3 { font-family: var(--display); font-weight: 400; font-size: 18px; margin: 0 0 8px; }
+  .card p { font-size: 13.8px; color: var(--ink-2); margin: 0 0 12px; }
+  .card .ref { font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); letter-spacing: .02em; }
+
+  /* -- Sample output (real screenshots + demo) ------------------- */
+  .shot-frame {
+    border-radius: var(--r-md); overflow: hidden;
+    background: rgba(0,0,0,.2);
+  }
+  .shot-frame img, .shot-frame video { width: 100%; display: block; }
+  figure { margin: 0; }
+  figcaption { margin-top: 14px; font-size: 13px; color: var(--ink-2); }
+  figcaption b { color: var(--amber); font-family: var(--mono); font-size: 11.5px; letter-spacing: .03em; font-weight: 600; }
+  .shots-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-top: 28px; }
+
+  /* -- App window mock (N1 design target) ------------------------ */
+  .app-window {
+    border-radius: var(--r-lg); overflow: hidden;
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.24),
+      0 40px 90px rgba(0,0,0,.55),
+      0 0 0 1px rgba(255,255,255,.09);
+  }
+  .titlebar {
+    display: flex; align-items: center; gap: 8px;
+    padding: 13px 18px;
+    background: rgba(255,255,255,.045);
+    border-bottom: 1px solid rgba(255,255,255,.09);
+  }
+  .dot { width: 11px; height: 11px; border-radius: 50%; background: rgba(255,255,255,.18); box-shadow: inset 0 1px 1px rgba(255,255,255,.3); }
+  .titlebar .t {
+    flex: 1; text-align: center; font-size: 12.5px; color: var(--ink-2);
+    font-family: var(--mono); letter-spacing: .03em;
+  }
+  .titlebar .lic { font-size: 11px; color: var(--pass); font-family: var(--mono); }
+
+  .app-body { display: grid; grid-template-columns: 218px 1fr; min-height: 470px; }
+  @media (max-width: 760px) { .app-body { grid-template-columns: 1fr; } }
+
+  .sidebar {
+    background: rgba(0,0,0,.22);
+    border-right: 1px solid rgba(255,255,255,.07);
+    padding: 18px 12px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  @media (max-width: 760px) { .sidebar { flex-direction: row; overflow-x: auto; border-right: none; border-bottom: 1px solid rgba(255,255,255,.07); } }
+  .side-item {
+    display: flex; align-items: center; gap: 11px;
+    padding: 10px 14px; border-radius: 12px;
+    font-size: 13.5px; color: var(--ink-2);
+    border: 1px solid transparent; white-space: nowrap;
+  }
+  .side-item .g { font-family: var(--mono); color: var(--ink-3); }
+  .side-item.active {
+    color: var(--ink);
+    background: rgba(232,164,92,.12);
+    border-color: rgba(232,164,92,.3);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.14);
+  }
+  .side-item.active .g { color: var(--amber); }
+  .side-sep { margin: 12px 14px 6px; font-size: 10.5px; letter-spacing: .18em; color: var(--ink-3); text-transform: uppercase; }
+  @media (max-width: 760px) { .side-sep { display: none; } }
+
+  .pane { padding: 26px 28px; }
+  .pane-head { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 20px; }
+  .pane-head h4 { font-family: var(--display); font-weight: 400; font-size: 21px; margin: 0; }
+  .pane-head .code { font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); }
+
+  .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 22px; margin-bottom: 26px; }
+  @media (max-width: 560px) { .field-grid { grid-template-columns: 1fr; } }
+  .field {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    padding: 9px 14px; border-radius: 11px;
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(255,255,255,.09);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.1);
+    font-size: 13px;
+  }
+  .field .k { color: var(--ink-2); }
+  .field .v { font-family: var(--mono); color: var(--ink); font-variant-numeric: tabular-nums; }
+  .field .v small { color: var(--ink-3); }
+
+  .results h5 {
+    font-size: 11px; letter-spacing: .18em; text-transform: uppercase;
+    color: var(--ink-3); margin: 0 0 14px;
+  }
+  .res-row { display: grid; grid-template-columns: 200px 1fr 74px 64px; gap: 14px; align-items: center; padding: 8px 0; font-size: 13px; }
+  @media (max-width: 640px) { .res-row { grid-template-columns: 1fr 70px 60px; } .res-row .bar-track { display: none; } }
+  .res-row .name { color: var(--ink-2); }
+  .bar-track { height: 6px; border-radius: 999px; background: rgba(255,255,255,.07); overflow: hidden; box-shadow: inset 0 1px 2px rgba(0,0,0,.35); }
+  .bar { height: 100%; border-radius: 999px; background: linear-gradient(90deg, rgba(111,207,142,.55), var(--pass)); box-shadow: 0 0 10px rgba(111,207,142,.35); }
+  .bar.warn { background: linear-gradient(90deg, rgba(232,164,92,.55), var(--amber)); box-shadow: 0 0 10px rgba(232,164,92,.3); }
+  .res-row .util { font-family: var(--mono); font-size: 12.5px; text-align: right; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .chip {
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em;
+    padding: 3px 9px; border-radius: 999px; text-align: center;
+  }
+  .chip.pass { color: var(--pass); background: rgba(111,207,142,.1); border: 1px solid rgba(111,207,142,.35); }
+  .pane .note {
+    margin-top: 20px; padding: 12px 16px; border-radius: 11px;
+    font-size: 12.5px; color: var(--ink-2);
+    background: rgba(232,164,92,.07); border: 1px solid rgba(232,164,92,.22);
+  }
+  .pane .note b { color: var(--amber); font-weight: 600; }
+
+  .mock-caption { text-align: center; color: var(--ink-3); font-size: 12.5px; margin-top: 18px; }
+
+  /* -- Verification table ----------------------------------------- */
+  .tbl-wrap { overflow-x: auto; border-radius: var(--r-md); }
+  table.vtable { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  table.vtable caption {
+    text-align: left; font: 600 11px/1 var(--mono); letter-spacing: .12em;
+    text-transform: uppercase; color: var(--ink-3); padding: 18px 22px 0;
+  }
+  table.vtable th {
+    text-align: left; padding: 12px 22px; font-size: 12px; font-weight: 600;
+    letter-spacing: .04em; color: var(--ink-2); text-transform: uppercase;
+    border-bottom: 1px solid rgba(255,255,255,.14);
+  }
+  table.vtable td { padding: 12px 22px; border-bottom: 1px solid rgba(255,255,255,.07); color: var(--ink-2); }
+  table.vtable tr:last-child td { border-bottom: none; }
+  table.vtable td.tnum { font-family: var(--mono); color: var(--amber); font-variant-numeric: tabular-nums; }
+  table.vtable td.status { font-family: var(--mono); font-size: 12px; color: var(--pass); white-space: nowrap; }
+  table.vtable tr:hover td { color: var(--ink); }
+
+  /* -- Verification / defects list -------------------------------- */
+  .defects { border-radius: var(--r-lg); padding: 34px 36px; }
+  @media (max-width: 560px) { .defects { padding: 26px 20px; } }
+  .defects ol { margin: 0; padding: 0; list-style: none; counter-reset: d; display: grid; gap: 0; }
+  .defects li {
+    counter-increment: d;
+    display: grid; grid-template-columns: 52px 1fr; gap: 18px;
+    padding: 15px 0; border-bottom: 1px solid rgba(255,255,255,.07);
+    font-size: 14px; color: var(--ink-2);
+  }
+  .defects li:last-child { border-bottom: none; }
+  .defects li::before {
+    content: "0" counter(d);
+    font-family: var(--mono); font-size: 13px; color: var(--amber);
+    padding-top: 2px;
+  }
+  .defects li b { color: var(--ink); font-weight: 600; }
+  .defects li .vc { font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); }
+
+  /* -- CTA + footer --------------------------------------------- */
+  .cta-final {
+    border-radius: var(--r-lg); padding: 56px 40px; text-align: center;
+    background:
+      radial-gradient(60% 120% at 50% 0%, rgba(232,164,92,.13), transparent 70%),
+      var(--glass);
+  }
+  .cta-final h2 { font-family: var(--display); font-weight: 400; font-size: clamp(26px, 3.4vw, 38px); margin: 0 0 14px; text-wrap: balance; }
+  .cta-final p { color: var(--ink-2); max-width: 52ch; margin: 0 auto 26px; }
+  .cta-final .meta-row { justify-content: center; display: flex; margin-top: 16px; }
+
+  footer { padding: 0 0 60px; color: var(--ink-3); font-size: 12.5px; }
+  .titleblock {
+    display: grid; grid-template-columns: 1.3fr 1fr 1fr;
+    border-radius: var(--r-md); overflow: hidden; margin-bottom: 22px;
+  }
+  @media (max-width: 640px) { .titleblock { grid-template-columns: 1fr; } }
+  .titleblock > div { padding: 18px 22px; border-right: 1px solid rgba(255,255,255,.08); }
+  @media (max-width: 640px) { .titleblock > div { border-right: none; border-bottom: 1px solid rgba(255,255,255,.08); } .titleblock > div:last-child { border-bottom: none; } }
+  .titleblock > div:last-child { border-right: none; }
+  .titleblock .k {
+    font: 600 10.5px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase;
+    color: var(--ink-3); margin: 0 0 8px;
+  }
+  .titleblock .v { color: var(--ink-2); margin: 0; font-size: 13.5px; }
+  .titleblock .v a { color: var(--amber); text-decoration: none; }
+  .titleblock .v a:hover { text-decoration: underline; }
+  footer .disclaimer { max-width: 68ch; line-height: 1.6; }
+  footer .copyright { margin-top: 16px; }
 </style>
 </head>
 <body>
 
-<header class="hero">
-  <div class="wrap grid2">
+<div class="backdrop" aria-hidden="true"></div>
+
+<nav>
+  <div class="nav-pill glass">
+    <a class="wordmark" href="#top">Verna<b>Struct</b></a>
+    <div class="nav-links">
+      <a href="#modules">Modules</a>
+      <a href="#samples">Sample output</a>
+      <a href="#app">The App</a>
+      <a href="#verification">Verification</a>
+    </div>
+  </div>
+</nav>
+
+<div class="wrap" id="top">
+
+  <header class="hero">
     <div>
-      <p class="eyebrow">Sheet&nbsp;00 · Cover</p>
-      <p class="wordmark">Verna<span class="struct">Struct</span></p>
-      <p class="tagline">Structural design for vernacular architecture.
-        Assess and strengthen <b>adobe, traditional timber, and stone
-        masonry</b> — with a defensible, code-referenced report.</p>
-      <div class="cta">
-        <a class="btn btn-primary" href="mailto:beta@vernastruct.com?subject=VernaStruct%20beta">Join the beta list</a>
-        <a class="btn btn-ghost" href="verification/index.html">Read the Verification Manual</a>
+      <div class="eyebrow">Structural design for vernacular architecture</div>
+      <h1>Structural truth for <b>vernacular</b> buildings.</h1>
+      <p class="lede">Assess and strengthen <b>adobe, traditional timber, and
+        stone masonry</b> &#8212; with heritage damage factors, EN&nbsp;1998-3
+        knowledge levels, and a defensible, code-referenced report an engineer
+        can cite.</p>
+      <div class="cta-row">
+        <a class="btn btn-amber" href="mailto:beta@vernastruct.com?subject=VernaStruct%20beta">Join the beta list</a>
+        <a class="btn btn-glass glass-quiet" href="verification/index.html">Read the Verification Manual</a>
       </div>
-      <p class="meta"><span>Windows desktop</span><span>fully offline</span><span>30-day free trial at launch</span></p>
+      <p class="meta-row"><span>Windows desktop</span><span>fully offline</span><span>30-day free trial at launch</span></p>
     </div>
-
-    <svg class="rendering" viewBox="0 0 600 380" role="img"
-         aria-label="Technical elevation of a mud-brick arch with dimension lines, marked PASS at utilisation ratio 0.89">
-      <!-- centerline -->
-      <line class="centerline draw-in d1" x1="300" y1="24" x2="300" y2="368"/>
-      <!-- ground -->
-      <line class="outline draw-in d1" x1="90" y1="368" x2="510" y2="368"/>
-      <g class="hatch draw-in d1">
-        <line x1="98" y1="368" x2="88" y2="382"/><line x1="118" y1="368" x2="108" y2="382"/>
-        <line x1="138" y1="368" x2="128" y2="382"/><line x1="158" y1="368" x2="148" y2="382"/>
-        <line x1="178" y1="368" x2="168" y2="382"/><line x1="198" y1="368" x2="188" y2="382"/>
-        <line x1="418" y1="368" x2="408" y2="382"/><line x1="438" y1="368" x2="428" y2="382"/>
-        <line x1="458" y1="368" x2="448" y2="382"/><line x1="478" y1="368" x2="468" y2="382"/>
-        <line x1="498" y1="368" x2="488" y2="382"/>
-      </g>
-      <!-- piers -->
-      <rect class="pier draw-in d2" x="160" y="260" width="50" height="108"/>
-      <rect class="pier draw-in d2" x="390" y="260" width="50" height="108"/>
-      <!-- arch -->
-      <path class="outline draw-in d2"
-        d="M160,260 A140,140 0 0 1 440,260 L390,260 A90,90 0 0 0 210,260 Z"/>
-      <!-- load arrow at apex -->
-      <g class="draw-in d3">
-        <line class="dim-line" x1="300" y1="88" x2="300" y2="118" stroke-dasharray="0"/>
-        <path d="M300,118 L294,106 M300,118 L306,106" stroke="var(--dim)" stroke-width="1"/>
-        <text x="312" y="100" class="dim-text">w</text>
-      </g>
-      <!-- span dimension -->
-      <g class="draw-in d3">
-        <line class="dim-line" x1="160" y1="54" x2="440" y2="54"/>
-        <line class="dim-tick" x1="160" y1="46" x2="160" y2="62"/>
-        <line class="dim-tick" x1="440" y1="46" x2="440" y2="62"/>
-        <rect class="dim-bg" x="255" y="44" width="90" height="16"/>
-        <text x="300" y="58" class="dim-text" text-anchor="middle">SPAN 2.80 m</text>
-      </g>
-      <!-- height dimension -->
-      <g class="draw-in d3">
-        <line class="dim-line" x1="472" y1="120" x2="472" y2="368"/>
-        <line class="dim-tick" x1="464" y1="120" x2="480" y2="120"/>
-        <line class="dim-tick" x1="464" y1="368" x2="480" y2="368"/>
-        <rect class="dim-bg" x="463" y="236" width="18" height="56"/>
-        <text x="472" y="248" class="dim-text" text-anchor="middle"
-          transform="rotate(-90 472 248)">H&#160;3.00&#160;m</text>
-        <text x="472" y="272" class="dim-text" text-anchor="middle"
-          transform="rotate(-90 472 272)"></text>
-      </g>
-      <!-- pier thickness leader -->
-      <g class="draw-in d4">
-        <path class="leader" d="M185,336 L120,336 L92,336" fill="none"/>
-        <text x="88" y="340" class="dim-text" text-anchor="end">t 500 mm</text>
-      </g>
-      <!-- inspection stamp -->
-      <g class="stamp" transform="rotate(-14 480 322)">
-        <circle class="stamp-ring" cx="480" cy="322" r="54"/>
-        <circle class="stamp-ring" cx="480" cy="322" r="46"/>
-        <text x="480" y="304" class="stamp-text" font-size="9" letter-spacing="1.5">VERIFIED</text>
-        <text x="480" y="328" class="stamp-text" font-size="20" font-weight="700">PASS</text>
-        <text x="480" y="344" class="stamp-text" font-size="10">UR&#160;0.89</text>
-      </g>
-    </svg>
-  </div>
-</header>
-
-<section class="sheet" id="what">
-  <div class="wrap">
-    <p class="eyebrow">Sheet&nbsp;01 · Scope of work</p>
-    <h2>Built for conservation engineers</h2>
-    <p class="lead measure">General FEM packages have no adobe, no palm or
-      athel timber, no damage factors, no ICOMOS logic. VernaStruct is a
-      specialised member checker for traditional construction — fast,
-      code-referenced, and honest about its assumptions.</p>
-
-    <div class="spec">
-      <div class="spec-row"><span class="spec-tag">Modules</span>
-        <div><h3>Four load paths, one workflow</h3>
-        <p>Heritage roofs (round-timber joists + steel or bundled-trunk main
-        beams), masonry walls, tapered palm-trunk columns, strip &amp; pad
-        foundations — each with full pass/fail checks and utilisation
-        ratios.</p></div></div>
-
-      <div class="spec-row"><span class="spec-tag">Codes</span>
-        <div><h3>NDS/SBC ⇄ Eurocode 5/6</h3>
-        <p>Switch the whole project between allowable-stress (NDS / AISC /
-        SBC) and limit-state (EN 1995 / EN 1996, EN 338 classes, Annex G) —
-        the report states which format produced each verdict.</p></div></div>
-
-      <div class="spec-row"><span class="spec-tag">Assessment</span>
-        <div><h3>Two orthogonal axes</h3>
-        <p>ICOMOS/ASCE-41-aligned damage factors and EN 1998-3 knowledge
-        levels (KL1/2/3 → confidence factor) as independent, code-referenced
-        reductions: physical condition vs. confidence in material data.</p></div></div>
-
-      <div class="spec-row"><span class="spec-tag">Remediation</span>
-        <div><h3>Strengthening advice</h3>
-        <p>Every failing check produces quantitative remediation: required
-        diameters, wall thicknesses, footing widths, ring-beam guidance —
-        assess → strengthen → re-assess.</p></div></div>
-
-      <div class="spec-row"><span class="spec-tag">Lateral</span>
-        <div><h3>Wind, seismic, overturning</h3>
-        <p>Equivalent-static wind and seismic per ASCE 7 / SBC 301, in-plane
-        shear, and the classic un-tied adobe overturning check — with the
-        ring-beam fix that stops it recurring.</p></div></div>
-
-      <div class="spec-row"><span class="spec-tag">Reporting</span>
-        <div><h3>Conservation-grade output</h3>
-        <p>Full-building PDF and Excel: damage condition and every
-        reduction factor stated per element. Nothing hidden, everything
-        traceable.</p></div></div>
+    <div class="stamp glass">
+      <div class="ring">VERIFIED<span>150+</span>TESTS PASS</div>
+      <p><b>17 verification cases</b> &#8212; hand calculations and published
+      worked examples, pinned as regression tests. This stamp is earned, not
+      drawn.</p>
     </div>
-  </div>
-</section>
+  </header>
 
-<section class="sheet" id="shots">
-  <div class="wrap">
-    <p class="eyebrow">Sheet&nbsp;02 · Sample output</p>
-    <h2>Real output, real numbers</h2>
-    <p class="lead measure">From an anonymised assessment scenario — a
-      damaged adobe house under seismic load — exported directly by the
-      app, unedited.</p>
+  <div class="stats glass-quiet">
+    <div class="stat"><div class="n">17</div><div class="l">Verification cases</div></div>
+    <div class="stat"><div class="n">5</div><div class="l">vs. published worked examples</div></div>
+    <div class="stat"><div class="n">6</div><div class="l">Real defects caught &amp; fixed</div></div>
+    <div class="stat"><div class="n">193</div><div class="l">Automated tests, every build</div></div>
+  </div>
+
+  <section id="modules">
+    <div class="sec-head">
+      <h2>Built for conservation engineers</h2>
+      <p>General FEM packages have no adobe, no palm or athel timber, no
+         damage factors, no ICOMOS logic. VernaStruct is a specialised member
+         checker for traditional construction &#8212; fast, code-referenced,
+         and honest about its assumptions.</p>
+    </div>
+    <div class="cards">
+      <div class="card glass-quiet">
+        <div class="glyph">&#8962;</div>
+        <h3>Roofs</h3>
+        <p>Round-timber joists and steel or bundled-trunk main beams, with the
+           traditional earth-layer dead-load stack built in.</p>
+        <div class="ref">NDS 2018 &#183; EN 1995-1-1 &#183; AISC 360 &#167;F2 &#183; EN 1993-1-1</div>
+      </div>
+      <div class="card glass-quiet">
+        <div class="glyph">&#9638;</div>
+        <h3>Walls</h3>
+        <p>Adobe compression, shear with the hard code cap, H/t limits, wind
+           and seismic in-plane checks, overturning.</p>
+        <div class="ref">SBC 902-2024 &#167;806 &#183; EN 1996-1-1</div>
+      </div>
+      <div class="card glass-quiet">
+        <div class="glyph">&#9009;</div>
+        <h3>Columns</h3>
+        <p>Compression-plus-bending interaction with slenderness, including a
+           tapered palm-trunk preset &#8212; a section no other tool has.</p>
+        <div class="ref">NDS 2018 Ch. 15 &#183; &#167;3.7.2 tapered</div>
+      </div>
+      <div class="card glass-quiet">
+        <div class="glyph">&#9661;</div>
+        <h3>Foundations</h3>
+        <p>Strip and pad bearing with Meyerhof effective width, elastic
+           settlement against the masonry serviceability criterion.</p>
+        <div class="ref">SBC 303-2018 &#183; Skempton &amp; MacDonald</div>
+      </div>
+      <div class="card glass-quiet">
+        <div class="glyph">&#9680;</div>
+        <h3>Damage factors</h3>
+        <p>Observed deterioration derates capacity &#8212; 1.00 sound to 0.50
+           severe &#8212; stated explicitly in every report, per element.</p>
+        <div class="ref">ICOMOS ISCARSAH &#183; ASCE 41 aligned</div>
+      </div>
+      <div class="card glass-quiet">
+        <div class="glyph">&#9706;</div>
+        <h3>Knowledge levels</h3>
+        <p>How well you know the material is a second, orthogonal axis:
+           KL1&#8211;KL3 confidence factors divide strengths before design.</p>
+        <div class="ref">EN 1998-3 &#167;3.3 &#183; CF 1.35 / 1.20 / 1.00</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="samples">
+    <div class="sec-head">
+      <h2>Real output, real numbers</h2>
+      <p>From an anonymised assessment scenario &#8212; a damaged adobe house
+         under seismic load &#8212; exported directly by the app, unedited.</p>
+    </div>
 
     <figure style="margin-bottom:28px">
-      <div class="shot-frame">
+      <div class="shot-frame glass-quiet">
         <video controls muted playsinline preload="metadata"
                poster="assets/demo-poster.jpg"
-               style="width:100%;display:block;background:#16120d"
                aria-label="45-second silent demo: a full-building check with an honest FAIL and its quantitative strengthening recommendations">
           <source src="assets/demo.mp4" type="video/mp4">
         </video>
       </div>
-      <figcaption><b>DEMO —</b> 45 seconds, silent: a full building checked,
-      one honest FAIL, and the quantitative strengthening advice that
-      follows. Built from real exported output.</figcaption>
+      <figcaption><b>DEMO &#8212;</b> 45 seconds, silent: a full building
+      checked, one honest FAIL, and the quantitative strengthening advice
+      that follows. Built from real exported output.</figcaption>
     </figure>
 
-    <div class="shots">
-      <figure><div class="shot-frame"><img src="assets/shot-summary.png"
-        alt="VernaStruct report: project information and design summary table with D/C ratios"></div>
-        <figcaption><b>01 / 02 —</b> Full-building design summary: every
-        element, its governing check, D/C ratio and verdict.</figcaption></figure>
-      <figure><div class="shot-frame"><img src="assets/shot-wall.png"
-        alt="VernaStruct report: wall design results — slenderness, axial, in-plane shear, overturning, heritage clauses"></div>
-        <figcaption><b>04 / 08 —</b> Wall detail: slenderness, axial,
+    <div class="shots-grid">
+      <figure>
+        <div class="shot-frame glass-quiet"><img src="assets/shot-summary.png"
+          alt="VernaStruct report: project information and design summary table with D/C ratios"></div>
+        <figcaption><b>01 / 02 &#8212;</b> Full-building design summary: every
+        element, its governing check, D/C ratio and verdict.</figcaption>
+      </figure>
+      <figure>
+        <div class="shot-frame glass-quiet"><img src="assets/shot-wall.png"
+          alt="VernaStruct report: wall design results — slenderness, axial, in-plane shear, overturning, heritage clauses"></div>
+        <figcaption><b>04 / 08 &#8212;</b> Wall detail: slenderness, axial,
         in-plane shear &amp; overturning, with every heritage clause
-        cited.</figcaption></figure>
+        cited.</figcaption>
+      </figure>
     </div>
-  </div>
-</section>
+  </section>
 
-<section class="sheet" id="verification">
-  <div class="wrap">
-    <p class="eyebrow">Sheet&nbsp;03 · Verification record</p>
-    <h2>Verified before it is sold</h2>
-    <p class="lead measure">Nobody should trust structural software on
-      faith. Every check is pinned against an independent hand calculation
-      or a published worked example — and the full manual ships with the
-      product.</p>
-
-    <div class="tbl-wrap">
-    <table class="vtable">
-      <caption>Selected cases — full record in the Verification Manual</caption>
-      <thead><tr><th>Case</th><th>Cross-check source</th><th>Module</th><th>Result</th></tr></thead>
-      <tbody>
-        <tr><td class="tnum">VC-13</td><td>Structville, published EN 1995-1-1 worked example</td><td>codes.ec5</td><td class="status">PASS</td></tr>
-        <tr><td class="tnum">VC-14</td><td>Structville, published EN 1996-1-1 worked example</td><td>codes.ec6</td><td class="status">PASS</td></tr>
-        <tr><td class="tnum">VC-15</td><td>Swedish Wood, official Eurocode 5 textbook (Vol. 3)</td><td>codes.ec5</td><td class="status">PASS — caught a real defect</td></tr>
-        <tr><td class="tnum">VC-16</td><td>Published NTC / Circolare 2019 assessment practice</td><td>codes.knowledge</td><td class="status">PASS</td></tr>
-      </tbody>
-    </table>
+  <section id="app">
+    <div class="sec-head">
+      <h2>The desktop app, reimagined in glass.</h2>
+      <p>The interface direction for the next generation of VernaStruct: the
+         same four modules and honest verdicts, floating in one calm surface.
+         Numbers below are a real run &#8212; a 3&nbsp;m mud-brick wall,
+         moderate damage, KL2.</p>
     </div>
 
-    <div class="stats">
-      <div class="stat"><b class="tnum">16</b><span>verification cases</span></div>
-      <div class="stat"><b class="tnum">4</b><span>vs. published worked examples</span></div>
-      <div class="stat"><b class="tnum">5</b><span>real defects caught &amp; fixed</span></div>
-      <div class="stat"><b class="tnum">150+</b><span>automated tests, every build</span></div>
+    <div class="app-window glass">
+      <div class="titlebar">
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        <span class="t">VernaStruct 7.2 &#8212; Heritage Structural Designer</span>
+        <span class="lic">&#9679; Licensed</span>
+      </div>
+      <div class="app-body">
+        <div class="sidebar">
+          <div class="side-sep">Modules</div>
+          <div class="side-item"><span class="g">&#8962;</span> Roof</div>
+          <div class="side-item active"><span class="g">&#9638;</span> Walls</div>
+          <div class="side-item"><span class="g">&#9009;</span> Columns</div>
+          <div class="side-item"><span class="g">&#9661;</span> Foundations</div>
+          <div class="side-sep">Output</div>
+          <div class="side-item"><span class="g">&#8801;</span> Building report</div>
+        </div>
+        <div class="pane">
+          <div class="pane-head">
+            <h4>Wall &#8212; Mud Brick (AlUla Handmade)</h4>
+            <span class="code">SBC 902-2024 &#167;806 &#183; damage 0.75 &#183; KL2 CF 1.20</span>
+          </div>
+          <div class="field-grid">
+            <div class="field"><span class="k">Height</span><span class="v">3.00 <small>m</small></span></div>
+            <div class="field"><span class="k">Thickness</span><span class="v">0.50 <small>m</small></span></div>
+            <div class="field"><span class="k">Axial dead</span><span class="v">0.50 <small>t/m</small></span></div>
+            <div class="field"><span class="k">Lateral source</span><span class="v">seismic F<small>p</small></span></div>
+          </div>
+          <div class="results">
+            <h5>Checks</h5>
+            <div class="res-row">
+              <span class="name">Axial compression</span>
+              <div class="bar-track"><div class="bar" style="width:42%"></div></div>
+              <span class="util">0.42</span>
+              <span class="chip pass">PASS</span>
+            </div>
+            <div class="res-row">
+              <span class="name">H/t slenderness &#183; limit 6</span>
+              <div class="bar-track"><div class="bar" style="width:100%"></div></div>
+              <span class="util">6.00</span>
+              <span class="chip pass">PASS</span>
+            </div>
+            <div class="res-row">
+              <span class="name">In-plane shear</span>
+              <div class="bar-track"><div class="bar" style="width:31%"></div></div>
+              <span class="util">0.31</span>
+              <span class="chip pass">PASS</span>
+            </div>
+            <div class="res-row">
+              <span class="name">Overturning FS &#183; req 1.5</span>
+              <div class="bar-track"><div class="bar warn" style="width:87%"></div></div>
+              <span class="util">1.72</span>
+              <span class="chip pass">PASS</span>
+            </div>
+          </div>
+          <div class="note">
+            <b>&#167;806.7 applied:</b> adobe shear capacity capped at
+            82.7&nbsp;kPa &#8212; the code cap governs over the tested
+            material value. Stated in the report.
+          </div>
+        </div>
+      </div>
     </div>
-    <p style="margin-top:26px"><a class="btn btn-ghost" href="verification/index.html">Browse the full Verification Manual →</a></p>
-  </div>
-</section>
+    <p class="mock-caption">Static concept mock &#8212; the production app runs on the verified engine shown in the numbers above.</p>
+  </section>
 
-<section class="sheet" id="beta">
-  <div class="wrap beta-box">
-    <div>
-      <p class="eyebrow">Sheet&nbsp;04 · Beta program</p>
-      <h2>Closed beta — coming soon</h2>
-      <p class="lead measure" style="margin-bottom:0">We are onboarding a
-        small group of heritage structural engineers. Beta testers get the
-        tool free, plus a free v1.0 license, in exchange for structured
-        feedback.</p>
+  <section id="verification">
+    <div class="sec-head">
+      <h2>Verified before it is sold</h2>
+      <p>Nobody should trust structural software on faith. Every check is
+         pinned against an independent hand calculation or a published
+         worked example &#8212; and the full manual ships with the product.</p>
     </div>
-    <div>
-      <a class="btn btn-primary" href="mailto:beta@vernastruct.com?subject=VernaStruct%20beta%20request&body=Name%3A%0ARole%20%2F%20organisation%3A%0AWhat%20do%20you%20assess%20most%20(adobe%20%2F%20timber%20%2F%20stone)%3F%0ACountry%20%2F%20design%20codes%20you%20use%3A">Request a beta invite</a>
-      <p class="meta" style="margin-top:12px">One email. No newsletter.</p>
-    </div>
-  </div>
-</section>
 
-<footer>
-  <div class="wrap">
-    <div class="titleblock">
-      <div><p class="k">Product</p><p class="v">VernaStruct — structural
-        design for vernacular architecture</p></div>
+    <div class="tbl-wrap glass-quiet" style="margin-bottom:32px">
+      <table class="vtable">
+        <caption>Selected cases &#8212; full record in the Verification Manual</caption>
+        <thead><tr><th>Case</th><th>Cross-check source</th><th>Module</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td class="tnum">VC-13</td><td>Structville, published EN 1995-1-1 worked example</td><td>codes.ec5</td><td class="status">PASS</td></tr>
+          <tr><td class="tnum">VC-14</td><td>Structville, published EN 1996-1-1 worked example</td><td>codes.ec6</td><td class="status">PASS</td></tr>
+          <tr><td class="tnum">VC-15</td><td>Swedish Wood, official Eurocode 5 textbook (Vol. 3)</td><td>codes.ec5</td><td class="status">PASS &#8212; caught a real defect</td></tr>
+          <tr><td class="tnum">VC-16</td><td>Published NTC / Circolare 2019 assessment practice</td><td>codes.knowledge</td><td class="status">PASS</td></tr>
+          <tr><td class="tnum">VC-17</td><td>Published EN 1993-1-1 section tables (HEB200, Class 1)</td><td>codes.ec3</td><td class="status">PASS</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="defects glass-quiet">
+      <ol>
+        <li><div><b>Adobe out-of-plane bending overstated 1000&#215;</b> &#8212; N&#183;m read as kN&#183;m; unconservative. Fixed, pinned. <span class="vc">VC-03</span></div></li>
+        <li><div><b>Pad-footing pressure overstated 1000&#215;</b> &#8212; the pad branch had never been numerically exercised. <span class="vc">VC-04</span></div></li>
+        <li><div><b>Governing utilization omitted creep</b> &#8212; long-term deflection missing from the reported maximum. <span class="vc">VC-05</span></div></li>
+        <li><div><b>Column stability factor shortcut</b> &#8212; C<sub>P</sub> forced to 1.0 for stocky columns, ~4% unconservative. <span class="vc">VC-06</span></div></li>
+        <li><div><b>EC5 shear crack factor missing</b> &#8212; &#167;6.1.7 k<sub>cr</sub> = 0.67 omitted; shear understated 1.49&#215;. Caught by the Swedish Wood textbook example. <span class="vc">VC-15</span></div></li>
+        <li><div><b>Default beam section modulus digit-swap</b> &#8212; HEA200 W<sub>x</sub> 368.5 vs published 388.6 cm&#179;; caught by the library-wide W<sub>x</sub> &#8776; 2I<sub>x</sub>/h consistency test. <span class="vc">Library integrity</span></div></li>
+      </ol>
+    </div>
+    <p style="margin-top:26px"><a class="btn btn-glass glass-quiet" href="verification/index.html">Browse the full Verification Manual &#8594;</a></p>
+  </section>
+
+  <section>
+    <div class="cta-final glass">
+      <h2>Built by a heritage structural engineer.<br>Verified like one.</h2>
+      <p>VernaStruct is entering closed beta for conservation engineers &#8212;
+         free beta access and a free v1.0 license for structured feedback.</p>
+      <a class="btn btn-amber" href="mailto:beta@vernastruct.com?subject=VernaStruct%20beta%20request&body=Name%3A%0ARole%20%2F%20organisation%3A%0AWhat%20do%20you%20assess%20most%20(adobe%20%2F%20timber%20%2F%20stone)%3F%0ACountry%20%2F%20design%20codes%20you%20use%3A">Request a beta invite</a>
+      <p class="meta-row"><span>One email</span><span>No newsletter</span></p>
+    </div>
+  </section>
+
+  <footer>
+    <div class="titleblock glass-quiet">
+      <div><p class="k">Product</p><p class="v">VernaStruct &#8212; structural design for vernacular architecture</p></div>
       <div><p class="k">Contact</p><p class="v"><a href="mailto:hello@vernastruct.com">hello@vernastruct.com</a></p></div>
       <div><p class="k">Author</p><p class="v">Hesham Salama, 2026</p></div>
     </div>
-    <div class="disclaimer">VernaStruct is a calculation and verification
-      aid, not a design authority. Final responsibility for any structural
+    <p class="disclaimer">VernaStruct is a calculation and verification aid,
+      not a design authority. Final responsibility for any structural
       assessment, design, or strengthening decision rests with the licensed
       professional engineer, in accordance with the applicable codes and
-      laws of their jurisdiction.</div>
-    <p class="copyright">© 2026 Hesham Salama. All rights reserved.</p>
-  </div>
-</footer>
+      laws of their jurisdiction.</p>
+    <p class="copyright">&#169; 2026 Hesham Salama. All rights reserved.</p>
+  </footer>
+
+</div>
 
 </body>
 </html>
