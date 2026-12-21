@@ -48,7 +48,12 @@ blockquote{border-left:3px solid var(--brick);margin:1em 0;
 long-term deflection amplification k_cr = 2.0 (NDS 3.5.2, unseasoned timber);
 limits L/360 (SLS) and L/240 (long-term).
 <strong>Status:</strong> ✅ PASS — software matches hand calculation exactly; one
-reporting-level defect found and fixed (see §5).</p>
+reporting-level defect found and fixed (see §5); shear allowable corrected
+2026-12-19 (see §6).</p>
+<p><strong>Note (v7.4, 2026-12-21):</strong> this case calls the check with no sustained load given, so creep
+acts on the whole load (the upper bound, unchanged). From v7.4 the roof service passes the
+sustained part (build-up + joist weight) and creep acts on that part only, NDS 2018 §3.5.2:
+see <a href="VC-22_joist_creep_sustained_load.html">VC-22</a> and <a href="VC-23_default_roof_joist_service.html">VC-23</a>.</p>
 <hr>
 <h2>1. Problem statement</h2>
 <p>Companion case to VC-01, targeting the creep/long-term deflection path: a
@@ -128,7 +133,7 @@ V = w L / 2  = 1.4710 × 3.50 / 2  = 2.57425 kN    = 0.262500 t
 <pre><code>σ = M / Z = 2252.46 / 7.853982e-4 = 2.8679 MPa
 f_b,adj = 7.0 × 0.9 × 0.8 × 1.0    = 5.04 MPa   → util 0.5690
 τ = 4V / 3A = 4 × 2574.25 / (3 × 3.141593e-2) = 0.1093 MPa
-f_v,adj = 0.9 × 0.8                = 0.72 MPa   → util 0.1517
+f_v,adj = 0.9 × 0.9 × 0.8          = 0.648 MPa  → util 0.1686
 </code></pre>
 <p><strong>Deflections:</strong></p>
 <pre><code>δ_SLS = 5 w L⁴ / (384 E I)
@@ -176,7 +181,7 @@ limit_LT = 3500 / 240 = 14.5833 mm                → util 0.6692  ← governs
 <td>0.1093 MPa</td>
 <td>0.1093 MPa</td>
 <td>✅ exact</td>
-<td>≤ 0.72 → <strong>PASS</strong></td>
+<td>≤ 0.648 → <strong>PASS</strong></td>
 </tr>
 <tr>
 <td>SLS deflection</td>
@@ -238,6 +243,48 @@ reporting defect, not a safety defect.</p>
 <code>delta_longterm_mm / limit_longterm_mm</code>; all 74 tests pass.</p>
 <p>Verification-library score so far: 5 cases → 2 computational unit bugs
 (VC-03, VC-04) + 1 reporting bug (VC-05) found and fixed.</p>
+<h2>6. Correction (2026-12-19): load-duration factor on shear</h2>
+<p>An external review of this page found that the shear allowable applied the
+wet-service factor but not the load-duration factor: f_v,adj = 0.9 × 0.8 =
+0.72 MPa, while bending used 7.0 × 0.9 × 0.8 = 5.04 MPa. NDS 2018 applies C_D
+to every reference design value except E, E_min and F_c⊥ (§2.3.2, §4.3.2,
+§6.3.2), and Table 4.3.1 / Table 6.3.1 list C_D for F_v. The engine
+(<code>TimberModifiers.adjusted_shear</code>) had carried the omission over from v6.</p>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Before</th>
+<th>After</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>f_v,adj</td>
+<td>0.72 MPa</td>
+<td>0.648 MPa</td>
+</tr>
+<tr>
+<td>Shear utilization</td>
+<td>0.152</td>
+<td>0.169</td>
+</tr>
+<tr>
+<td>Governing utilization</td>
+<td>0.669 (long-term)</td>
+<td>0.669 (long-term, unchanged)</td>
+</tr>
+</tbody>
+</table>
+<p>The check still passes. The same correction changes VC-01 (f_v,adj 0.90 →
+0.81 MPa, utilization 0.062 → 0.069, still passes). The Eurocode 5 path
+(<code>codes.ec5</code>) was not affected: it applies k_mod to f_v,k. The regression
+tests <code>test_vc01_timber_joist_bending</code>, <code>test_vc05_timber_longterm_deflection</code>
+and <code>test_modifier_adjusts_shear_by_cd_and_cm</code> pin the corrected values.</p>
+<p>Moisture factor note: C_M = 0.8 is this case's stated heritage assumption for
+wet service. NDS 2018 §6.3.3 sets C_M = 1.0 for graded round poles, and the
+wet-service factors for sawn lumber are property-specific (Supplement Tables
+4A–4F), so 0.8 on F_v is a conservative engineer's choice, not an NDS table value.</p>
 <hr><p style="font-size:.85rem">Every case in this manual is pinned as an
 automated regression test that runs on every build — no future change can
 silently break a verified result. © 2026 Hesham Salama.</p>

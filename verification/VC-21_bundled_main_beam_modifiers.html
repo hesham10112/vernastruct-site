@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VC-21 — Bundled Round-Timber Main Beam with NDS Adjustment Factors — VernaStruct Verification Manual</title>
+<link rel="icon" type="image/png" href="../assets/icon.png">
+<style>
+:root{--bg:#1a202c;--panel:#232b3b;--ink:#e8e6e1;--dim:#9aa3b2;
+      --brick:#c4945a;--key:#e8c478;--line:#33405a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.65 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:32px 22px 64px}
+a{color:var(--key);text-decoration:none} a:hover{text-decoration:underline}
+h1{font-size:1.7rem;color:var(--key);letter-spacing:-.01em;line-height:1.3}
+h2{font-size:1.25rem;color:var(--brick);margin-top:2em}
+h3{font-size:1.05rem;color:var(--ink)}
+strong{color:var(--ink)}
+p,li{color:var(--dim)}
+code{background:var(--panel);border:1px solid var(--line);border-radius:4px;
+  padding:.08em .35em;font-size:.9em;color:var(--key)}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  padding:14px 16px;overflow-x:auto}
+pre code{background:none;border:none;padding:0;color:var(--ink)}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.92em}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left}
+th{background:var(--panel);color:var(--key)}
+td{color:var(--dim)} td strong{color:var(--ink)}
+hr{border:none;border-top:1px solid var(--line);margin:2em 0}
+.topbar{display:flex;align-items:center;gap:12px;margin-bottom:26px;
+  padding-bottom:18px;border-bottom:1px solid var(--line)}
+.topbar img{width:40px;height:40px;border-radius:9px}
+.topbar .t{font-weight:700;color:var(--ink)}
+.topbar .s{color:var(--dim);font-size:.85rem}
+.topbar a.home{margin-left:auto;font-size:.9rem}
+blockquote{border-left:3px solid var(--brick);margin:1em 0;
+  padding:.2em 1em;color:var(--dim)}
+</style></head><body><div class="wrap">
+<div class="topbar">
+  <img src="../assets/icon.png" alt="VernaStruct">
+  <div><div class="t">VernaStruct</div>
+  <div class="s">Verification Manual</div></div>
+  <a class="home" href="index.html">Manual index</a>
+  <a class="home" href="../index.html">vernastruct.com</a>
+</div>
+<h1>VC-21 — Bundled Round-Timber Main Beam with NDS Adjustment Factors</h1>
+<p><strong>Module:</strong> <code>vernastruct.analysis.timber.check_bundled_timber_main_beam</code>,
+<code>vernastruct.modules.roofs.service.RoofDesignService</code> (timber main beam)
+<strong>Code basis:</strong> NDS 2018 §2.3.2, Table 4.3.1 and Table 6.3.1 (adjustment
+factors C_D, C_M, C_F on F_b and C_D, C_M on F_v); ASD on service loads D + L.
+<strong>Status:</strong> ✅ PASS — software matches hand calculation exactly.
+<strong>Defect found and fixed (2026-12-19):</strong> the bundled main beam applied <strong>no</strong>
+adjustment factors to F_b or F_v (a v6 carry-over, documented as "parity").
+With the default C_D = 0.9 both allowables were overstated by 1/0.9 = 11%,
+more under wet service (C_M &lt; 1). This case shows a beam that the old code
+passed and the corrected code fails.
+<strong>Re-issued for v7.6.0 (§5):</strong> the main beam now also gets the long-term
+(creep) deflection check. Bending, shear and short-term deflection are
+unchanged; the governing ratio becomes 1.1153 (long-term deflection).</p>
+<hr>
+<h2>1. Problem statement</h2>
+<p>A traditional roof main beam made of <strong>two athel trunks side by side</strong>
+(bundled, no composite action), simply supported, carrying a strip of the
+roof deck.</p>
+<table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Trunks n</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Diameter d</td>
+<td>200 mm</td>
+</tr>
+<tr>
+<td>Span L</td>
+<td>3.0 m</td>
+</tr>
+<tr>
+<td>Tributary width b</td>
+<td>2.0 m</td>
+</tr>
+<tr>
+<td>Dead load D (deck + build-up)</td>
+<td>0.30 t/m²</td>
+</tr>
+<tr>
+<td>Live load L</td>
+<td>0.15 t/m²</td>
+</tr>
+<tr>
+<td>Athel: E, ρ, F_b, F_v</td>
+<td>7.5 GPa, 700 kg/m³, 7.0 MPa, 0.9 MPa</td>
+</tr>
+<tr>
+<td>C_D, C_M, C_F</td>
+<td>0.9, 1.0, 1.0 (project defaults)</td>
+</tr>
+<tr>
+<td>Deflection limit</td>
+<td>L/360</td>
+</tr>
+</tbody>
+</table>
+<h2>2. Hand calculation</h2>
+<p>Section properties (one trunk, then × n):</p>
+<pre><code>A = π d²/4  = 0.031416 m²
+I = π d⁴/64 = 7.853982e-5 m⁴
+Z = π d³/32 = 7.853982e-4 m³
+</code></pre>
+<p>Self-weight and service line load (g = 9.80665 m/s²):</p>
+<pre><code>sw = n A ρ / 1000          = 2 × 0.031416 × 700 / 1000 = 0.043982 t/m
+w  = (D + L) b + sw        = 0.45 × 2.0 + 0.043982     = 0.943982 t/m
+                                                         = 9.25730 kN/m
+</code></pre>
+<p>Actions (simply supported, UDL):</p>
+<pre><code>M = w L²/8 = 9.25730 × 3.0² / 8 = 10.4145 kN·m
+V = w L/2  = 9.25730 × 3.0 / 2  = 13.8860 kN
+</code></pre>
+<p>Stresses (bundled: Z, A, I summed over the trunks):</p>
+<pre><code>σ = M / (n Z)        = 10.4145e3 / (2 × 7.853982e-4) = 6.6301 MPa
+τ = 4V / (3 n A)     = 4 × 13.8860e3 / (3 × 2 × 0.031416) = 0.29467 MPa
+δ = 5 w L⁴ / (384 E n I) = 8.2876 mm      limit = 3000/360 = 8.3333 mm
+</code></pre>
+<p>Adjusted allowables (NDS 2018 Table 6.3.1, round timber):</p>
+<pre><code>F_b' = F_b × C_D × C_M × C_F = 7.0 × 0.9 × 1.0 × 1.0 = 6.300 MPa
+F_v' = F_v × C_D × C_M       = 0.9 × 0.9 × 1.0       = 0.810 MPa
+</code></pre>
+<h2>3. Comparison</h2>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Demand</th>
+<th>Before fix (no factors)</th>
+<th>After fix</th>
+<th>Software (after)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bending</td>
+<td>σ = 6.6301 MPa</td>
+<td>6.6301 / 7.0 = <strong>0.9472</strong> ✅</td>
+<td>6.6301 / 6.300 = <strong>1.0524</strong> ❌</td>
+<td>1.0524</td>
+</tr>
+<tr>
+<td>Shear</td>
+<td>τ = 0.29467 MPa</td>
+<td>0.3274 ✅</td>
+<td>0.3638 ✅</td>
+<td>0.3638</td>
+</tr>
+<tr>
+<td>Deflection</td>
+<td>δ = 8.2876 mm</td>
+<td>0.9945 ✅</td>
+<td>0.9945 ✅</td>
+<td>0.9945</td>
+</tr>
+<tr>
+<td><strong>Verdict</strong></td>
+<td></td>
+<td>PASS (util 0.9945)</td>
+<td><strong>FAIL</strong> (util 1.0524, bending)</td>
+<td>FAIL</td>
+</tr>
+</tbody>
+</table>
+<p>The old code reported this beam as passing with 0.5% margin on deflection.
+With the load-duration factor applied, bending fails by 5%. The
+recommendations engine and the main-beam optimizer now see the adjusted
+allowables, so an optimized main beam can come out one size larger than in
+earlier releases.</p>
+<h2>4. Regression tests</h2>
+<ul>
+<li><code>tests/test_verification_cases.py::test_vc21_bundled_main_beam_modifiers</code>
+  pins every row above, the before/after verdict, and that the roof service
+  passes the project's modifiers to the main beam.</li>
+<li><code>tests/test_timber.py::test_bundled_main_beam_applies_modifiers_when_given</code>
+  pins the factor products and that <code>modifiers=None</code> keeps the v6 result.</li>
+</ul>
+<h2>5. Re-issue for v7.6.0: long-term deflection on the main beam</h2>
+<p>From v7.6.0 the bundled main beam gets the same long-term check as the joists
+(NDS 2018 §3.5.2): Δ_T = δ · (1 + (K_cr − 1)·s), s the share of the service
+load that stays on, against L/240.</p>
+<pre><code>w_dead = 0.30 × 2.0 + 0.043982 = 0.643982 t/m     w = 0.943982 t/m
+s      = 0.643982 / 0.943982 = 0.68220
+δ_LT   = 8.2876 × (1 + (2.0 − 1) × 0.68220) = 13.941 mm
+limit  = 3000 / 240 = 12.500 mm  →  ratio 1.1153  (FAIL)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>v7.3–v7.5</th>
+<th>v7.6.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bending</td>
+<td>1.0524 ❌</td>
+<td>1.0524 ❌ (unchanged)</td>
+</tr>
+<tr>
+<td>Shear</td>
+<td>0.3638</td>
+<td>0.3638 (unchanged)</td>
+</tr>
+<tr>
+<td>Short-term deflection</td>
+<td>0.9945</td>
+<td>0.9945 (unchanged)</td>
+</tr>
+<tr>
+<td>Long-term deflection</td>
+<td>not checked</td>
+<td><strong>1.1153</strong> ❌</td>
+</tr>
+<tr>
+<td>Governing</td>
+<td>1.0524 (bending)</td>
+<td><strong>1.1153</strong> (long-term deflection)</td>
+</tr>
+</tbody>
+</table>
+<p>The verdict (FAIL) stays. The "before" column (no modifiers, v6 parity) has
+no long-term check and stays 0.9945 PASS. Pinned in the same test.</p>
+<hr><p style="font-size:.85rem">Every case in this manual is pinned as an
+automated regression test that runs on every build — no future change can
+silently break a verified result. © 2026 Hesham Salama.</p>
+</div></body></html>

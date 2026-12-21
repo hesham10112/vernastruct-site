@@ -128,7 +128,7 @@ YAML). Through the <strong>walls service</strong>:</p>
 </tr>
 <tr>
 <td>NDS path, KL1 vs KL3</td>
-<td>axial, shear and bending capacities all scale by <strong>exactly 1.35</strong>; effective strengths = f/1.35 (= 0.7407 / 0.01333 MPa), matching the published chain</td>
+<td>axial and shear capacities scale by <strong>exactly 1.35</strong>; effective strengths = f/1.35 (= 0.7407 / 0.01333 MPa), matching the published chain. Face bending with no tension (default since v7.5.0) takes f_m only in the compressed depth, M_cap = N·t/2·(1 − N/(f_m/CF·t)), so it scales by 1.026 here; the elastic option still scales by exactly 1.35</td>
 </tr>
 <tr>
 <td>EC6 path, KL1 vs KL3</td>

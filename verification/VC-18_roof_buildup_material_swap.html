@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VC-18 — Roof Build-up Dead Load and Material Substitution — VernaStruct Verification Manual</title>
+<link rel="icon" type="image/png" href="../assets/icon.png">
+<style>
+:root{--bg:#1a202c;--panel:#232b3b;--ink:#e8e6e1;--dim:#9aa3b2;
+      --brick:#c4945a;--key:#e8c478;--line:#33405a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.65 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:32px 22px 64px}
+a{color:var(--key);text-decoration:none} a:hover{text-decoration:underline}
+h1{font-size:1.7rem;color:var(--key);letter-spacing:-.01em;line-height:1.3}
+h2{font-size:1.25rem;color:var(--brick);margin-top:2em}
+h3{font-size:1.05rem;color:var(--ink)}
+strong{color:var(--ink)}
+p,li{color:var(--dim)}
+code{background:var(--panel);border:1px solid var(--line);border-radius:4px;
+  padding:.08em .35em;font-size:.9em;color:var(--key)}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  padding:14px 16px;overflow-x:auto}
+pre code{background:none;border:none;padding:0;color:var(--ink)}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.92em}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left}
+th{background:var(--panel);color:var(--key)}
+td{color:var(--dim)} td strong{color:var(--ink)}
+hr{border:none;border-top:1px solid var(--line);margin:2em 0}
+.topbar{display:flex;align-items:center;gap:12px;margin-bottom:26px;
+  padding-bottom:18px;border-bottom:1px solid var(--line)}
+.topbar img{width:40px;height:40px;border-radius:9px}
+.topbar .t{font-weight:700;color:var(--ink)}
+.topbar .s{color:var(--dim);font-size:.85rem}
+.topbar a.home{margin-left:auto;font-size:.9rem}
+blockquote{border-left:3px solid var(--brick);margin:1em 0;
+  padding:.2em 1em;color:var(--dim)}
+</style></head><body><div class="wrap">
+<div class="topbar">
+  <img src="../assets/icon.png" alt="VernaStruct">
+  <div><div class="t">VernaStruct</div>
+  <div class="s">Verification Manual</div></div>
+  <a class="home" href="index.html">Manual index</a>
+  <a class="home" href="../index.html">vernastruct.com</a>
+</div>
+<h1>VC-18 — Roof Build-up Dead Load and Material Substitution</h1>
+<p><strong>Module:</strong> <code>vernastruct.core.loads.load_heritage_roof_layers</code>,
+<code>vernastruct.core.loads.total_dead_load_ton_per_m2</code>,
+<code>vernastruct.recommendations.check_layer_compatibility</code>
+<strong>Code basis:</strong> SBC 902-2024 §408 (roof covering, historical materials);
+EN 459-1 (natural hydraulic lime classes); ICOMOS ISCARSAH (2003)
+compatibility principle; ICOMOS Venice Charter (1964) Art. 10.
+<strong>Status:</strong> ✅ PASS — software matches hand calculation exactly.</p>
+<hr>
+<h2>1. Problem statement</h2>
+<p>A traditional Old Town roof build-up carried on timber joists. The engineer
+needs the superimposed dead load for the joist check, and then needs to
+substitute two layers as part of a repair specification:</p>
+<ol>
+<li>the lime plaster waterproofing replaced by an <strong>NHL 3.5 render</strong>;</li>
+<li>the compacted earth fill replaced by a <strong>straw-stabilised (fibre) earth</strong>.</li>
+</ol>
+<p>Layer data from <code>config/roof_layers_heritage.yaml</code>, roof type
+<code>heritage_traditional</code>. Densities for the default stack are the site-calibrated
+values (Field Study — Hand-made Bricks, April 2024); substituted materials take
+their density from <code>config/materials_masonry.yaml</code>.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Layer</th>
+<th>t (mm)</th>
+<th>ρ (kg/m³)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Timber Boarding / Reed Matting</td>
+<td>25</td>
+<td>600</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Compacted Earth Fill</td>
+<td>80</td>
+<td>1700</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Lime Plaster (waterproofing)</td>
+<td>30</td>
+<td>1700</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Mud Cap / Earth Finish</td>
+<td>20</td>
+<td>1600</td>
+</tr>
+</tbody>
+</table>
+<p>The secondary joists are flagged <code>structural: true</code> in the YAML and are
+<strong>excluded</strong> from the layer stack: the roof service derives member self-weight
+from the section geometry, so counting a joist layer here would double-count.</p>
+<h2>2. Hand calculation</h2>
+<p>Layer weight per unit area: <code>w = t[m] × ρ[kg/m³] / 1000</code> → t/m².</p>
+<p><strong>Baseline build-up</strong></p>
+<pre><code>w1 = 0.025 × 600  / 1000 = 0.0150
+w2 = 0.080 × 1700 / 1000 = 0.1360
+w3 = 0.030 × 1700 / 1000 = 0.0510
+w4 = 0.020 × 1600 / 1000 = 0.0320
+                           ──────
+Σ  =                       0.2340 t/m²
+</code></pre>
+<p><strong>Substitution 1 — NHL 3.5 render</strong> (ρ = 1800 kg/m³, EN 459-1 class value):</p>
+<pre><code>w3' = 0.030 × 1800 / 1000 = 0.0540      (was 0.0510)
+Σ'  = 0.2340 − 0.0510 + 0.0540 = 0.2370 t/m²
+</code></pre>
+<p>Increase = (0.2370 − 0.2340)/0.2340 = <strong>+1.28%</strong> — below the 5% threshold at
+which the member checks must be re-run. The substitution is <strong>not</strong> governed by
+weight.</p>
+<p><strong>Substitution 2 — straw-stabilised earth</strong> (ρ = 1500 kg/m³; fibre lowers the
+density against plain compacted earth):</p>
+<pre><code>w2' = 0.080 × 1500 / 1000 = 0.1200      (was 0.1360)
+Σ'' = 0.2340 − 0.1360 + 0.1200 = 0.2180 t/m²
+</code></pre>
+<p><strong>Stiffness ratio at the NHL 3.5 interface</strong> (the governing conservation check):</p>
+<pre><code>E(NHL 3.5 render)      = 13,150 MPa
+E(compacted earth fill) =    900 MPa      (masonry:rammed_earth)
+ratio = 13150 / 900 = 14.61  →  reported as 15×,  &gt; 10× limit  ⇒ WARN
+</code></pre>
+<h2>3. Software output</h2>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Hand</th>
+<th>Software</th>
+<th>Δ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Baseline Σ</td>
+<td>0.2340</td>
+<td>0.2340</td>
+<td>exact</td>
+</tr>
+<tr>
+<td>NHL 3.5 substitution Σ</td>
+<td>0.2370</td>
+<td>0.2370</td>
+<td>exact</td>
+</tr>
+<tr>
+<td>Straw-stabilised substitution Σ</td>
+<td>0.2180</td>
+<td>0.2180</td>
+<td>exact</td>
+</tr>
+<tr>
+<td>Layers returned (non-structural)</td>
+<td>4</td>
+<td>4</td>
+<td>exact</td>
+</tr>
+<tr>
+<td>Stiffness ratio warning</td>
+<td>fires</td>
+<td>fires</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>Baseline warnings</td>
+<td>none</td>
+<td>none</td>
+<td>✓</td>
+</tr>
+</tbody>
+</table>
+<p>Thickness clamping is also verified: requesting 200 mm on the compacted earth
+fill (<code>thickness_max_mm: 150</code>) returns <strong>150 mm</strong>, not 200.</p>
+<h2>4. The engineering point</h2>
+<p>The weight change is negligible in both substitutions — <strong>1.3% and −6.8%</strong>. A
+tool that reported only a dead load would show these swaps as near-identical and
+tell the engineer nothing useful.</p>
+<p>The consequential difference is <strong>stiffness</strong>. NHL 3.5 is the hardest of the
+common NHL classes and, at E ≈ 13 GPa, is roughly 15× the earth fill it is
+applied over and ~88× intact adobe (E ≈ 150 MPa). A stiff, brittle render on a
+flexible earth-and-timber roof that deflects under load will craze and detach at
+the interface — the failure the substitution was often intended to prevent. The
+check therefore reports the ratio, not the weight, and recommends a softer
+binder (NHL 2, or NHL 3.5 gauged with a high sand fraction) or a compatible
+intermediate coat, per the ISCARSAH principle that a repair material should not
+exceed the stiffness of its substrate.</p>
+<p>The fibre case runs the opposite way to intuition. Straw fibre <strong>bridges</strong>
+drying-shrinkage cracks in earthen layers; removing it to cure observed cracking
+usually makes cracking worse. The check fires only on a genuine regression
+(fibre present in the baseline, absent in the revision) and points at the more
+likely causes — clay fraction, lift thickness, restraint at the supports.</p>
+<h2>5. Source of the material data</h2>
+<p>NHL 3.5 properties are the <strong>generic EN 459-1 class values</strong> as reproduced in
+manufacturers' technical data sheets (2024 editions): ρ_mixed ≈ 1.8 kg/l,
+f_c,28 ≈ 4.1 MPa, E_28 ≈ 13,150 MPa, maximum single-layer thickness 30 mm. They
+are not tied to any single branded product. The 30 mm limit is what makes this a
+<strong>render</strong>, not a levelling screed — the check flags any layer specified thicker.</p>
+<h2>6. Regression test</h2>
+<p><code>tests/test_roof_buildup.py</code> pins every number in §3.</p>
+<hr><p style="font-size:.85rem">Every case in this manual is pinned as an
+automated regression test that runs on every build — no future change can
+silently break a verified result. © 2026 Hesham Salama.</p>
+</div></body></html>

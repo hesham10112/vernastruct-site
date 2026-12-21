@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VC-22 — Round Timber Joist, Creep on the Sustained Load Only — VernaStruct Verification Manual</title>
+<link rel="icon" type="image/png" href="../assets/icon.png">
+<style>
+:root{--bg:#1a202c;--panel:#232b3b;--ink:#e8e6e1;--dim:#9aa3b2;
+      --brick:#c4945a;--key:#e8c478;--line:#33405a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.65 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:32px 22px 64px}
+a{color:var(--key);text-decoration:none} a:hover{text-decoration:underline}
+h1{font-size:1.7rem;color:var(--key);letter-spacing:-.01em;line-height:1.3}
+h2{font-size:1.25rem;color:var(--brick);margin-top:2em}
+h3{font-size:1.05rem;color:var(--ink)}
+strong{color:var(--ink)}
+p,li{color:var(--dim)}
+code{background:var(--panel);border:1px solid var(--line);border-radius:4px;
+  padding:.08em .35em;font-size:.9em;color:var(--key)}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  padding:14px 16px;overflow-x:auto}
+pre code{background:none;border:none;padding:0;color:var(--ink)}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.92em}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left}
+th{background:var(--panel);color:var(--key)}
+td{color:var(--dim)} td strong{color:var(--ink)}
+hr{border:none;border-top:1px solid var(--line);margin:2em 0}
+.topbar{display:flex;align-items:center;gap:12px;margin-bottom:26px;
+  padding-bottom:18px;border-bottom:1px solid var(--line)}
+.topbar img{width:40px;height:40px;border-radius:9px}
+.topbar .t{font-weight:700;color:var(--ink)}
+.topbar .s{color:var(--dim);font-size:.85rem}
+.topbar a.home{margin-left:auto;font-size:.9rem}
+blockquote{border-left:3px solid var(--brick);margin:1em 0;
+  padding:.2em 1em;color:var(--dim)}
+</style></head><body><div class="wrap">
+<div class="topbar">
+  <img src="../assets/icon.png" alt="VernaStruct">
+  <div><div class="t">VernaStruct</div>
+  <div class="s">Verification Manual</div></div>
+  <a class="home" href="index.html">Manual index</a>
+  <a class="home" href="../index.html">vernastruct.com</a>
+</div>
+<h1>VC-22 — Round Timber Joist, Creep on the Sustained Load Only</h1>
+<p><strong>Module:</strong> <code>vernastruct.analysis.timber.check_round_timber_beam</code> (argument <code>w_sustained_ton_per_m</code>)
+<strong>Code basis:</strong> NDS 2018 §3.5.2, long-term deflection Δ_T = K_cr·Δ_LT + Δ_ST: the creep factor
+applies to the part of the load that stays on, not to the short-term part.
+<strong>Status:</strong> ✅ PASS — software matches hand calculation to 4 significant figures.
+<strong>Changed in v7.4 (2026-12-21):</strong> before, creep was applied to the whole service load
+(the upper bound kept by VC-05). The roof service now passes the sustained part (see VC-23).
+Hand calculation by an independent review (Claude Fable, 2026-12-21).</p>
+<hr>
+<h2>1. Problem statement</h2>
+<p>The VC-05 joist with two-thirds of its load sustained.</p>
+<table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Section</td>
+<td>round athel, d = 200 mm</td>
+</tr>
+<tr>
+<td>Span L</td>
+<td>3.50 m</td>
+</tr>
+<tr>
+<td>Service load w</td>
+<td>0.150 t/m</td>
+</tr>
+<tr>
+<td>Sustained part w_sus</td>
+<td>0.100 t/m (build-up + self-weight)</td>
+</tr>
+<tr>
+<td>E</td>
+<td>7.5 GPa</td>
+</tr>
+<tr>
+<td>C_D, C_M, C_F, k_creep</td>
+<td>0.9, 0.8, 1.0, 2.0 (wet service, as VC-05)</td>
+</tr>
+<tr>
+<td>Limits</td>
+<td>L/360 short-term, L/240 long-term</td>
+</tr>
+</tbody>
+</table>
+<h2>2. Hand calculation</h2>
+<pre><code>I = π·0.2⁴/64 = 7.8540e-5 m⁴
+w = 0.150 · 9.80665 = 1.4710 kN/m
+δ = 5wL⁴ / (384 E I) = 5 · 1471.0 · 150.0625 / (384 · 7.5e9 · 7.8540e-5) = 4.879 mm   (limit 9.722 mm)
+sustained fraction = 0.100 / 0.150 = 0.6667
+δ_LT = δ · (1 + (k − 1) · 0.6667) = 4.8795 · 1.6667 = 8.132 mm
+limit_LT = 3500 / 240 = 14.58 mm   → ratio 0.5577
+bending σ / F_b' = 2.868 / 5.04 = 0.5690  → now governs
+</code></pre>
+<h2>3. Results comparison</h2>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Hand</th>
+<th>Software</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>δ short-term</td>
+<td>4.879 mm</td>
+<td>4.8795 mm</td>
+</tr>
+<tr>
+<td>sustained fraction</td>
+<td>0.6667</td>
+<td>0.66667</td>
+</tr>
+<tr>
+<td>δ long-term</td>
+<td>8.132 mm</td>
+<td>8.1325 mm</td>
+</tr>
+<tr>
+<td>long-term ratio</td>
+<td>0.5577</td>
+<td>0.55766</td>
+</tr>
+<tr>
+<td>governing utilization</td>
+<td>0.5690 (bending)</td>
+<td>0.56903</td>
+</tr>
+</tbody>
+</table>
+<p>With the whole load sustained (w_sus = 0.150), with no sustained load given, or with
+w_sus larger than w (clamped), δ_LT = 9.759 mm: the VC-05 value.</p>
+<h2>4. Reproducing this check</h2>
+<p><code>tests/test_verification_cases.py::test_vc22_joist_creep_on_sustained_load</code></p>
+<hr><p style="font-size:.85rem">Every case in this manual is pinned as an
+automated regression test that runs on every build — no future change can
+silently break a verified result. © 2026 Hesham Salama.</p>
+</div></body></html>

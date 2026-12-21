@@ -48,7 +48,9 @@ blockquote{border-left:3px solid var(--brick);margin:1em 0;
 axial capacity, ASCE 41 / ICOMOS ISCARSAH damage-factor capacity reduction,
 SBC 902-2024 §705.2 heritage lateral-load reduction.
 <strong>Status:</strong> ✅ PASS — software matches hand calculation exactly <em>after fixing a
-defect this case uncovered (see §5)</em>.</p>
+defect this case uncovered (see §5)</em>. <strong>Re-issued for v7.5.0 (§6):</strong> bending
+across the wall now counts no tension in the masonry; the elastic values of
+earlier versions are kept below for comparison.</p>
 <hr>
 <h2>1. Problem statement</h2>
 <p>An <strong>existing</strong> single-storey adobe bearing wall in <strong>moderate</strong> condition
@@ -154,7 +156,20 @@ util  = 3.20 / 15.8465 = 0.20194   ← governs
 </code></pre>
 <p><strong>Out-of-plane bending (per metre width, applied wind = 0.50 × 0.75 = 0.375 kPa):</strong></p>
 <pre><code>M = w h²/8 = 0.375 × 3.00²/8 = 0.421875 kN·m/m = 0.0430046 t·m/m
-S = t²/6 = 0.55²/6 = 0.0504167 m³/m
+</code></pre>
+<p>No tension in the masonry (default since v7.5.0). The compression at
+mid-height is the roof load plus half the wall's own weight (library ρ for
+mud brick = 1000 kg/m³):</p>
+<pre><code>N     = 0.80 + 1000 × 0.55 × 3.00 / 2000 = 1.625 t/m = 15.94125 kN/m
+f_m,eff × t = 90 kPa × 0.55 = 49.5 kN/m
+M_cap = N (t/2) (1 − N/(f_m,eff t))
+      = 15.94125 × 0.275 × (1 − 15.94125/49.5)
+      = 4.383844 × 0.677955 = 2.972047 kN·m/m = 0.3029609 t·m/m
+util  = 0.421875 / 2.972047 = 0.14195
+</code></pre>
+<p>Elastic option (<code>face_bending_no_tension=False</code>, the default up to v7.4.0;
+it counts on tension across the bed joints equal to f_m):</p>
+<pre><code>S = t²/6 = 0.55²/6 = 0.0504167 m³/m
 M_cap = f_m,eff × S = 90 kPa × 0.0504167 = 4.5375 kN·m/m = 0.4625382 t·m/m
 util  = 0.421875 / 4.5375 = 0.09298
 </code></pre>
@@ -204,7 +219,14 @@ util  = 2.25 / 115.50 = 0.01948
 <td>—</td>
 </tr>
 <tr>
-<td>Bending M_capacity</td>
+<td>Bending M_capacity (no tension, v7.5.0)</td>
+<td>0.3029609 t·m/m</td>
+<td>0.3029609 t·m/m</td>
+<td>✅ exact</td>
+<td>util 0.142 → <strong>PASS</strong></td>
+</tr>
+<tr>
+<td>Bending M_capacity (elastic option)</td>
 <td>0.4625382 t·m/m</td>
 <td>0.4625382 t·m/m</td>
 <td>✅ exact (after fix, §5)</td>
@@ -272,6 +294,19 @@ all 72 tests pass and the exact-match comparison above is post-fix. The
 in-plane shear path was checked for the same class of error and is correct.</p>
 <p>This is precisely why the verification library exists — and why every case is
 pinned as a regression test.</p>
+<h2>6. Re-issue for v7.5.0: no tension across the bed joints</h2>
+<p>Up to v7.4.0 the Windows/Qt and Tk apps took the elastic bending capacity
+f_m·t²/6 by default, which assumes the masonry carries tension across its bed
+joints equal to its compressive strength. Unreinforced masonry, and adobe
+above all, carries no reliable tension there. The Mac app and the drawing
+checks already used the no-tension capacity, so the two apps gave different
+answers for the same wall (about 9 times apart on VC-25).</p>
+<p>From v7.5.0 every path uses the no-tension capacity by default. For this
+wall the bending capacity drops from 0.4625 to 0.3030 t·m/m and the bending
+ratio rises from 0.093 to 0.142. The wall still passes and axial compression
+still governs at 0.202. The elastic value stays in the engine
+(<code>face_bending_no_tension=False</code>) for comparison with old reports; the apps
+do not offer it. Pinned in the same test, both ways.</p>
 <hr><p style="font-size:.85rem">Every case in this manual is pinned as an
 automated regression test that runs on every build — no future change can
 silently break a verified result. © 2026 Hesham Salama.</p>

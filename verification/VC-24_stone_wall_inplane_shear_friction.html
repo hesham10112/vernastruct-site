@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VC-24 — Stone Wall, Shear Along the Wall Counting Compression (Friction Governs) — VernaStruct Verification Manual</title>
+<link rel="icon" type="image/png" href="../assets/icon.png">
+<style>
+:root{--bg:#1a202c;--panel:#232b3b;--ink:#e8e6e1;--dim:#9aa3b2;
+      --brick:#c4945a;--key:#e8c478;--line:#33405a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.65 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:32px 22px 64px}
+a{color:var(--key);text-decoration:none} a:hover{text-decoration:underline}
+h1{font-size:1.7rem;color:var(--key);letter-spacing:-.01em;line-height:1.3}
+h2{font-size:1.25rem;color:var(--brick);margin-top:2em}
+h3{font-size:1.05rem;color:var(--ink)}
+strong{color:var(--ink)}
+p,li{color:var(--dim)}
+code{background:var(--panel);border:1px solid var(--line);border-radius:4px;
+  padding:.08em .35em;font-size:.9em;color:var(--key)}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  padding:14px 16px;overflow-x:auto}
+pre code{background:none;border:none;padding:0;color:var(--ink)}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.92em}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left}
+th{background:var(--panel);color:var(--key)}
+td{color:var(--dim)} td strong{color:var(--ink)}
+hr{border:none;border-top:1px solid var(--line);margin:2em 0}
+.topbar{display:flex;align-items:center;gap:12px;margin-bottom:26px;
+  padding-bottom:18px;border-bottom:1px solid var(--line)}
+.topbar img{width:40px;height:40px;border-radius:9px}
+.topbar .t{font-weight:700;color:var(--ink)}
+.topbar .s{color:var(--dim);font-size:.85rem}
+.topbar a.home{margin-left:auto;font-size:.9rem}
+blockquote{border-left:3px solid var(--brick);margin:1em 0;
+  padding:.2em 1em;color:var(--dim)}
+</style></head><body><div class="wrap">
+<div class="topbar">
+  <img src="../assets/icon.png" alt="VernaStruct">
+  <div><div class="t">VernaStruct</div>
+  <div class="s">Verification Manual</div></div>
+  <a class="home" href="index.html">Manual index</a>
+  <a class="home" href="../index.html">vernastruct.com</a>
+</div>
+<h1>VC-24 — Stone Wall, Shear Along the Wall Counting Compression (Friction Governs)</h1>
+<p><strong>Module:</strong> <code>vernastruct.modules.walls.service.WallDesignService</code> (in-plane shear, non-adobe)
+<strong>Code basis:</strong> diagonal tension, Turnšek–Čačovič τ = 1.5τ0/b·√(1 + σ0/(1.5τ0)), b = h/L within
+1.0–1.5 (Circolare 2019 C8.7.1.16 / EN 1998-3 practice); bed-joint friction τ0 + 0.4σ0
+(EN 1996-1-1 §3.6.2). The lower governs. Adobe keeps its SBC 902-2024 §806.7 capped strength.
+<strong>Status:</strong> ✅ PASS — software matches hand calculation to 4 significant figures.
+<strong>Changed in v7.4 (2026-12-21):</strong> before, the resistance was τ0·L·t, ignoring the compression.
+Hand calculation by an independent review (Claude Fable, 2026-12-21).</p>
+<hr>
+<h2>1. Problem statement</h2>
+<table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Masonry</td>
+<td>test material, τ0 (f_shear) = 0.040 MPa, no damage, KL3 (fixed so the case does not move with the library)</td>
+</tr>
+<tr>
+<td>Wall L × h × t</td>
+<td>4.0 × 3.0 × 0.50 m</td>
+</tr>
+<tr>
+<td>Permanent load at mid-height</td>
+<td>6.0 t/m</td>
+</tr>
+<tr>
+<td>In-plane shear V</td>
+<td>5.0 t</td>
+</tr>
+<tr>
+<td>Restoring weight</td>
+<td>30 t</td>
+</tr>
+</tbody>
+</table>
+<h2>2. Hand calculation</h2>
+<pre><code>σ0        = 6.0 · 9.81 / 0.50 / 1000 = 0.1177 MPa
+b         = h/L = 0.75 → 1.0 (lower bound);  f_t = 1.5 · 0.040 = 0.060 MPa
+diagonal  = 0.060 / 1.0 · √(1 + 0.11772/0.060) = 0.060 · 1.7210 = 0.1033 MPa
+friction  = 0.040 + 0.4 · 0.11772 = 0.08709 MPa   → governs
+V_cap     = 87.088 kPa · 4.0 · 0.50 / 9.81 = 17.75 t   (bare τ0·L·t: 8.155 t)
+ratio     = 5.0 / 17.755 = 0.2816                     (v7.3.0: 0.6131)
+FS_ot     = 30 · 2.0 / (5.0 · 3.0) = 4.000
+</code></pre>
+<h2>3. Results comparison</h2>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Hand</th>
+<th>Software</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>V_cap</td>
+<td>17.75 t</td>
+<td>17.755 t</td>
+</tr>
+<tr>
+<td>shear ratio</td>
+<td>0.2816</td>
+<td>0.28161</td>
+</tr>
+<tr>
+<td>overturning FS</td>
+<td>4.000</td>
+<td>4.000</td>
+</tr>
+</tbody>
+</table>
+<p>The result note states σ0, the resistance used and that it is the lower of the two forms.</p>
+<h2>4. Reproducing this check</h2>
+<p><code>tests/test_verification_cases.py::test_vc24_stone_wall_inplane_shear_friction_governs</code></p>
+<hr><p style="font-size:.85rem">Every case in this manual is pinned as an
+automated regression test that runs on every build — no future change can
+silently break a verified result. © 2026 Hesham Salama.</p>
+</div></body></html>

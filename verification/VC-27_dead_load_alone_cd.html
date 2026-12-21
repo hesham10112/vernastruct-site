@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VC-27 — Dead Load Alone at C_D = 0.9 When a Higher C_D Is Used — VernaStruct Verification Manual</title>
+<link rel="icon" type="image/png" href="../assets/icon.png">
+<style>
+:root{--bg:#1a202c;--panel:#232b3b;--ink:#e8e6e1;--dim:#9aa3b2;
+      --brick:#c4945a;--key:#e8c478;--line:#33405a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.65 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:32px 22px 64px}
+a{color:var(--key);text-decoration:none} a:hover{text-decoration:underline}
+h1{font-size:1.7rem;color:var(--key);letter-spacing:-.01em;line-height:1.3}
+h2{font-size:1.25rem;color:var(--brick);margin-top:2em}
+h3{font-size:1.05rem;color:var(--ink)}
+strong{color:var(--ink)}
+p,li{color:var(--dim)}
+code{background:var(--panel);border:1px solid var(--line);border-radius:4px;
+  padding:.08em .35em;font-size:.9em;color:var(--key)}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  padding:14px 16px;overflow-x:auto}
+pre code{background:none;border:none;padding:0;color:var(--ink)}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.92em}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left}
+th{background:var(--panel);color:var(--key)}
+td{color:var(--dim)} td strong{color:var(--ink)}
+hr{border:none;border-top:1px solid var(--line);margin:2em 0}
+.topbar{display:flex;align-items:center;gap:12px;margin-bottom:26px;
+  padding-bottom:18px;border-bottom:1px solid var(--line)}
+.topbar img{width:40px;height:40px;border-radius:9px}
+.topbar .t{font-weight:700;color:var(--ink)}
+.topbar .s{color:var(--dim);font-size:.85rem}
+.topbar a.home{margin-left:auto;font-size:.9rem}
+blockquote{border-left:3px solid var(--brick);margin:1em 0;
+  padding:.2em 1em;color:var(--dim)}
+</style></head><body><div class="wrap">
+<div class="topbar">
+  <img src="../assets/icon.png" alt="VernaStruct">
+  <div><div class="t">VernaStruct</div>
+  <div class="s">Verification Manual</div></div>
+  <a class="home" href="index.html">Manual index</a>
+  <a class="home" href="../index.html">vernastruct.com</a>
+</div>
+<h1>VC-27 — Dead Load Alone at C_D = 0.9 When a Higher C_D Is Used</h1>
+<p><strong>Module:</strong> <code>vernastruct.analysis.timber.check_round_timber_beam</code> (joists),
+<code>vernastruct.modules.roofs.service.RoofDesignService._design_main</code> (timber main beam)
+<strong>Code basis:</strong> NDS 2018 §2.3.2 and Appendix B (load duration; every
+combination is checked with the factor of its shortest load), Table 2.3.2
+(permanent load C_D = 0.9). C_D applies to F_b and F_v, not to E. Clause
+numbers to be confirmed against the printed NDS before publishing.
+<strong>Status:</strong> ✅ PASS — software matches hand calculation to 5 significant figures.
+Hand calculation by an independent review (Claude Fable, 2026-12-21).
+<strong>New in v7.6.0:</strong> before, a user C_D above 0.9 raised both allowables for the
+whole load, and the dead load was never checked alone at 0.9. Part B passed
+in v7.5.0 and fails in v7.6.0.</p>
+<hr>
+<h2>1. Rule</h2>
+<p>With s = dead share of the service load (same quantity as the creep share):</p>
+<pre><code>case 1 (dead + live):  σ / (F_b · C_D · C_M · C_F)      τ / (F_v · C_D · C_M)
+case 2 (dead alone):   s·σ / (F_b · 0.9 · C_M · C_F)    s·τ / (F_v · 0.9 · C_M)
+ratio = larger of the two, for bending and for shear
+</code></pre>
+<p>Case 2 governs when s &gt; 0.9 / C_D (C_D 1.0: s &gt; 0.90; 1.15: 0.783; 1.25: 0.72;
+1.6: 0.5625). With C_D ≤ 0.9 it cannot govern and is skipped. The result is
+never below case 1 at the user's C_D and never above the result at C_D = 0.9.</p>
+<h2>2. Part A — joist on a heavy roof, C_D = 1.15</h2>
+<p>Round athel Ø200, span 3.00 m, spacing 0.40 m, dead 0.45 t/m², live 0.10 t/m²,
+joist weight counted.</p>
+<pre><code>A = 0.031416 m²   I = 7.8540e-5 m⁴   Z = 7.8540e-4 m³
+w_D = 0.45·0.40 + 0.031416·0.7 = 0.201991 t/m     w = 0.241991 t/m = 2.37312 kN/m
+M = 2.66976 kN·m   V = 3.55968 kN    σ = 3.39925 MPa   τ = 4V/(3A) = 0.15108 MPa
+case 1 (C_D 1.15): F_b' 8.050 → 0.42227     F_v' 1.035 → 0.14597
+s = 0.83470 &gt; 0.78261 → dead alone governs
+case 2 (0.9):      2.83737 / 6.300 → 0.45038     0.12611 / 0.810 → 0.15569
+δ = 4.2491 mm (0.50989)   δ_LT = 7.7958 mm (limit 12.500, 0.62366)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Hand calc</th>
+<th>Software</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>bending</td>
+<td><strong>0.45038</strong> (dead alone); 0.42227 dead + live</td>
+<td>0.45038 / 0.42227 ✅</td>
+</tr>
+<tr>
+<td>shear</td>
+<td><strong>0.15569</strong> (dead alone); 0.14597 dead + live</td>
+<td>0.15569 / 0.14597 ✅</td>
+</tr>
+<tr>
+<td>governing</td>
+<td>0.62366 (long-term deflection), passes</td>
+<td>0.62366 ✅</td>
+</tr>
+<tr>
+<td>same joist at C_D 0.9</td>
+<td>0.53956 / 0.18652 (upper bound)</td>
+<td>✅</td>
+</tr>
+</tbody>
+</table>
+<h2>3. Part B — timber main beam under a heavy wall, C_D = 1.0</h2>
+<p>Two athel trunks Ø350, span 3.50 m, tributary 2.00 m, deck dead 0.30 t/m²,
+live 0.10 t/m², wall on the beam 2.90 t/m dead (about a 3 m high, 0.5 m thick
+stone wall).</p>
+<pre><code>A = 0.096211 m²   I = 7.3662e-4 m⁴   Z = 4.2092e-3 m³
+self-weight = 0.134696 t/m
+w_D = 0.60 + 2.90 + 0.134696 = 3.634696 t/m     w = 3.834696 t/m = 37.6055 kN/m
+M = 57.5835 kN·m   V = 65.8097 kN    σ = 6.84012 MPa   τ = 0.45601 MPa
+case 1 (C_D 1.0):  6.84012 / 7.000 → 0.97716      0.45601 / 0.900 → 0.50668   (passes)
+s = 0.94784 &gt; 0.90 → dead alone governs
+case 2 (0.9):      6.48337 / 6.300 → 1.0291       0.43222 / 0.810 → 0.53361   (bending FAILS)
+δ_LT = 12.953 mm, limit 14.583 → 0.88823
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Hand calc</th>
+<th>Software</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>bending</td>
+<td><strong>1.0291</strong> (dead alone); 0.97716 dead + live</td>
+<td>1.0291 / 0.97716 ✅</td>
+</tr>
+<tr>
+<td>shear</td>
+<td>0.53361 (dead alone)</td>
+<td>0.53361 ✅</td>
+</tr>
+<tr>
+<td>long-term deflection</td>
+<td>12.953 mm, 0.88823</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>verdict</td>
+<td>before: PASS 0.97716 → now <strong>FAIL 1.0291</strong> (bending, dead alone)</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>same beam at C_D 0.9</td>
+<td>1.0857 (upper bound)</td>
+<td>✅</td>
+</tr>
+</tbody>
+</table>
+<h2>4. Regression tests</h2>
+<p>Pinned as <code>tests/test_verification_cases.py::test_vc27a_joist_dead_load_alone_governs_at_cd_1_15</code>
+and <code>::test_vc27b_main_beam_under_a_heavy_wall_fails_on_dead_load_alone</code>.</p>
+<hr><p style="font-size:.85rem">Every case in this manual is pinned as an
+automated regression test that runs on every build — no future change can
+silently break a verified result. © 2026 Hesham Salama.</p>
+</div></body></html>

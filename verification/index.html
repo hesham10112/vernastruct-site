@@ -157,8 +157,91 @@ code change can silently break the result.</p>
 <td><code>codes.knowledge</code> + <code>modules.walls</code></td>
 <td>✅ strengths /1.35, mean E adopted — matches published case study</td>
 </tr>
+<tr>
+<td>VC-17</td>
+<td><a href="VC-17_ec3_steel_beam.html">Steel beam bending, shear &amp; cross-section classification per EC3 (EN 1993-1-1 §5.5, §6.2.5/6/8)</a></td>
+<td><code>codes.ec3</code></td>
+<td>✅ exact; computed class matches published section tables</td>
+</tr>
+<tr>
+<td>VC-18</td>
+<td><a href="VC-18_roof_buildup_material_swap.html">Roof build-up dead load + material substitution (NHL 3.5 render, straw-stabilised earth) and the stiffness-compatibility screen</a></td>
+<td><code>core.loads</code> + <code>recommendations</code></td>
+<td>✅ exact (0.2340 / 0.2370 / 0.2180 t/m²); found + fixed a structural-layer double-count</td>
+</tr>
+<tr>
+<td>VC-20</td>
+<td><a href="VC-20_ec6_sandstone_column.html">Sandstone masonry column, vertical resistance per Eurocode 6 (EN 1996-1-1 §6.1.2, small-element reduction)</a></td>
+<td><code>codes.ec6</code></td>
+<td>✅</td>
+</tr>
+<tr>
+<td>VC-21</td>
+<td><a href="VC-21_bundled_main_beam_modifiers.html">Bundled round-timber main beam with NDS C_D/C_M/C_F</a></td>
+<td><code>analysis.timber</code> + <code>modules.roofs</code></td>
+<td>✅ (found + fixed: main beam applied no adjustment factors, allowables 11% high)</td>
+</tr>
+<tr>
+<td>VC-22</td>
+<td><a href="VC-22_joist_creep_sustained_load.html">Round timber joist, creep on the sustained load only (NDS 2018 §3.5.2)</a></td>
+<td><code>analysis.timber</code></td>
+<td>✅</td>
+</tr>
+<tr>
+<td>VC-23</td>
+<td><a href="VC-23_default_roof_joist_service.html">Default roof joist through the service, creep on the sustained load (0.8884 → 0.7367)</a></td>
+<td><code>modules.roofs</code></td>
+<td>✅</td>
+</tr>
+<tr>
+<td>VC-24</td>
+<td><a href="VC-24_stone_wall_inplane_shear_friction.html">Stone wall, shear along the wall counting compression (friction governs)</a></td>
+<td><code>modules.walls</code></td>
+<td>✅</td>
+</tr>
+<tr>
+<td>VC-25</td>
+<td><a href="VC-25_stone_pier_diagonal_and_no_tension_bending.html">Stone pier: diagonal tension governs; face bending with no tension</a></td>
+<td><code>modules.walls</code></td>
+<td>✅</td>
+</tr>
+<tr>
+<td>VC-26</td>
+<td><a href="VC-26_main_beam_creep_wall_on_beam.html">Timber main beam with a wall on it: long-term deflection governs (NDS 2018 §3.5.2)</a></td>
+<td><code>modules.roofs</code></td>
+<td>✅</td>
+</tr>
+<tr>
+<td>VC-27</td>
+<td><a href="VC-27_dead_load_alone_cd.html">Dead load alone at C_D = 0.9 when a higher C_D is used (joist and main beam)</a></td>
+<td><code>analysis.timber</code>, <code>modules.roofs</code></td>
+<td>✅</td>
+</tr>
+<tr>
+<td>VC-28</td>
+<td><a href="VC-28_timber_column_load_duration.html">Timber column: load duration factor C_D and dead load alone</a></td>
+<td><code>modules.columns</code></td>
+<td>✅</td>
+</tr>
+<tr>
+<td>VC-29</td>
+<td><a href="VC-29_ec5_joist_permanent_load_alone.html">Eurocode joist: permanent load alone at k_mod 0.6 governs</a></td>
+<td><code>codes.ec5</code>, <code>modules.roofs</code></td>
+<td>✅</td>
+</tr>
+<tr>
+<td>VC-30</td>
+<td><a href="VC-30_steel_beam_1_4d.html">Steel main beam under a heavy wall: 1.4D governs</a></td>
+<td><code>analysis.steel</code>, <code>modules.roofs</code></td>
+<td>✅</td>
+</tr>
 </tbody>
 </table>
+<p>Steel main beams have no long-term (creep) deflection check: steel does not
+creep at these stresses, and the L/360 check on the service load is the whole
+deflection check. The Eurocode steel path needs no permanent-alone case
+(1.35G + 1.5Q is never below 1.35G), and under the Eurocode profile the
+bundled timber main beam runs on the NDS path with the dead-alone check.</p>
 <h2>Adding a new case</h2>
 <ol>
 <li>Pick a check not yet covered (see roadmap Phase 0.5 / 1.6 / 2.2 for the target list).</li>

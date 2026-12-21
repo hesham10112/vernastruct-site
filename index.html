@@ -1,686 +1,289 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>VernaStruct — Structural Design for Vernacular Architecture</title>
+<title>VernaStruct: structural checks for vernacular buildings</title>
 <meta name="description" content="Code-referenced structural assessment and design for heritage buildings: adobe, traditional timber, stone masonry. NDS/SBC and Eurocode profiles, heritage damage factors, defensible PDF reports.">
-<link rel="icon" type="image/png" href="assets/icon.png">
-<style>
-  :root {
-    --bg: #0B0E14;
-    --ink: #F2EFE9;
-    --ink-2: #A8A79E;
-    --ink-3: #6E6E66;
-    --amber: #E8A45C;
-    --amber-deep: #C98A4B;
-    --indigo: #2A3550;
-    --pass: #6FCF8E;
-    --fail: #E77B6A;
-    --glass: rgba(255,255,255,.055);
-    --glass-strong: rgba(255,255,255,.09);
-    --edge: rgba(255,255,255,.16);
-    --edge-bright: rgba(255,255,255,.38);
-    --r-lg: 26px;
-    --r-md: 18px;
-    --r-sm: 12px;
-    --display: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
-    --ui: system-ui, "Segoe UI", -apple-system, sans-serif;
-    --mono: Consolas, "SF Mono", Menlo, monospace;
-  }
-
-  * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; background: var(--bg); }
-  @media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
-    *, *::before, *::after { animation: none !important; transition: none !important; }
-  }
-
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--ink);
-    font-family: var(--ui);
-    font-size: 16px;
-    line-height: 1.6;
-    -webkit-font-smoothing: antialiased;
-    overflow-x: hidden;
-  }
-
-  a { color: inherit; }
-  ::selection { background: var(--amber-deep); color: #14100A; }
-
-  /* -- Luminous desert-night backdrop --------------------------- */
-  .backdrop {
-    position: fixed; inset: 0; z-index: -2;
-    background:
-      radial-gradient(52vw 40vh at 82% -6%,  rgba(232,164,92,.20), transparent 62%),
-      radial-gradient(40vw 34vh at 8% 24%,   rgba(42,53,80,.55),   transparent 65%),
-      radial-gradient(46vw 40vh at 70% 74%,  rgba(201,138,75,.11), transparent 60%),
-      radial-gradient(34vw 30vh at 22% 96%,  rgba(42,53,80,.4),    transparent 65%),
-      var(--bg);
-  }
-  .backdrop::after {
-    content: ""; position: absolute; inset: 0;
-    background-image:
-      linear-gradient(rgba(242,239,233,.028) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(242,239,233,.028) 1px, transparent 1px);
-    background-size: 72px 72px;
-    mask-image: radial-gradient(80vw 90vh at 50% 30%, #000 30%, transparent 85%);
-    -webkit-mask-image: radial-gradient(80vw 90vh at 50% 30%, #000 30%, transparent 85%);
-  }
-
-  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
-
-  /* -- Glass primitives ----------------------------------------- */
-  .glass {
-    background: var(--glass);
-    -webkit-backdrop-filter: blur(22px) saturate(1.5);
-    backdrop-filter: blur(22px) saturate(1.5);
-    border: 1px solid var(--edge);
-    box-shadow:
-      inset 0 1px 0 rgba(255,255,255,.22),
-      inset 0 -1px 0 rgba(0,0,0,.25),
-      0 18px 48px rgba(0,0,0,.42);
-  }
-  .glass-quiet {
-    background: rgba(255,255,255,.035);
-    -webkit-backdrop-filter: blur(14px) saturate(1.3);
-    backdrop-filter: blur(14px) saturate(1.3);
-    border: 1px solid rgba(255,255,255,.10);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.13), 0 10px 30px rgba(0,0,0,.3);
-  }
-
-  /* -- Nav ------------------------------------------------------ */
-  nav {
-    position: sticky; top: 18px; z-index: 50;
-    display: flex; justify-content: center;
-    padding: 0 24px;
-  }
-  .nav-pill {
-    display: flex; align-items: center; gap: 26px;
-    border-radius: 999px;
-    padding: 10px 26px;
-  }
-  .wordmark {
-    font-family: var(--display); font-size: 19px; letter-spacing: .02em;
-    color: var(--ink); text-decoration: none; white-space: nowrap;
-  }
-  .wordmark b { color: var(--amber); font-weight: 700; }
-  .nav-links { display: flex; gap: 20px; }
-  .nav-links a {
-    color: var(--ink-2); text-decoration: none; font-size: 13.5px;
-    transition: color .18s ease;
-  }
-  .nav-links a:hover, .nav-links a:focus-visible { color: var(--ink); }
-  a:focus-visible, button:focus-visible {
-    outline: 2px solid var(--amber); outline-offset: 3px; border-radius: 4px;
-  }
-  @media (max-width: 640px) { .nav-links { display: none; } }
-
-  /* -- Hero ----------------------------------------------------- */
-  header.hero {
-    padding: 96px 0 72px;
-    display: grid; grid-template-columns: 1.25fr .75fr; gap: 48px;
-    align-items: center;
-  }
-  @media (max-width: 880px) { header.hero { grid-template-columns: 1fr; padding-top: 72px; } }
-
-  .eyebrow {
-    font-size: 12px; letter-spacing: .22em; text-transform: uppercase;
-    color: var(--amber); margin-bottom: 22px;
-    display: flex; align-items: center; gap: 12px;
-  }
-  .eyebrow::after { content: ""; height: 1px; width: 64px; background: linear-gradient(90deg, var(--amber-deep), transparent); }
-
-  h1 {
-    font-family: var(--display);
-    font-size: clamp(40px, 6vw, 66px);
-    line-height: 1.06; font-weight: 400;
-    margin: 0 0 26px; text-wrap: balance;
-  }
-  h1 b { color: var(--amber); font-weight: 400; }
-
-  .lede { color: var(--ink-2); font-size: 17.5px; max-width: 52ch; margin: 0 0 34px; }
-  .lede b { color: var(--ink); font-weight: 600; }
-
-  .cta-row { display: flex; gap: 14px; flex-wrap: wrap; }
-  .btn {
-    display: inline-flex; align-items: center; gap: 9px;
-    border-radius: 999px; padding: 12px 26px;
-    font-size: 14.5px; font-weight: 600; text-decoration: none;
-    transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
-    cursor: pointer;
-  }
-  .btn-amber {
-    color: #14100A;
-    background: linear-gradient(180deg, #F2BB7B, var(--amber) 55%, var(--amber-deep));
-    border: 1px solid rgba(255,255,255,.35);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 10px 26px rgba(232,164,92,.28);
-  }
-  .btn-amber:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 16px 34px rgba(232,164,92,.36); }
-  .btn-glass { color: var(--ink); border-radius: 999px; }
-  .btn-glass:hover { transform: translateY(-2px); background: var(--glass-strong); }
-
-  .meta-row { margin-top: 18px; font: 12.5px/1 var(--mono); color: var(--ink-3); letter-spacing: .02em; }
-  .meta-row span + span::before { content: " \00b7 "; }
-
-  /* floating inspection stamp */
-  .stamp {
-    justify-self: center;
-    border-radius: var(--r-lg);
-    padding: 30px 34px;
-    text-align: center;
-    transform: rotate(2.5deg);
-    max-width: 300px;
-  }
-  .stamp .ring {
-    width: 118px; height: 118px; margin: 0 auto 18px;
-    border-radius: 50%;
-    border: 2px solid var(--pass);
-    display: grid; place-items: center;
-    color: var(--pass);
-    font-family: var(--mono); font-size: 11px; letter-spacing: .1em;
-    box-shadow: inset 0 0 22px rgba(111,207,142,.16), 0 0 34px rgba(111,207,142,.12);
-  }
-  .stamp .ring span { display: block; font-size: 21px; letter-spacing: 0; font-weight: 700; }
-  .stamp p { margin: 0; color: var(--ink-2); font-size: 13px; }
-  .stamp p b { color: var(--ink); }
-
-  /* -- Stats strip ---------------------------------------------- */
-  .stats {
-    display: grid; grid-template-columns: repeat(4, 1fr);
-    border-radius: var(--r-lg); overflow: hidden;
-    margin-bottom: 96px;
-  }
-  @media (max-width: 720px) { .stats { grid-template-columns: repeat(2, 1fr); } }
-  .stat {
-    padding: 26px 22px; text-align: center;
-    border-right: 1px solid rgba(255,255,255,.08);
-  }
-  .stat:last-child { border-right: none; }
-  @media (max-width: 720px) { .stat:nth-child(2) { border-right: none; } .stat:nth-child(-n+2) { border-bottom: 1px solid rgba(255,255,255,.08); } }
-  .stat .n {
-    font-family: var(--display); font-size: 38px; color: var(--amber);
-    font-variant-numeric: tabular-nums; line-height: 1.1;
-  }
-  .stat .l { font-size: 12.5px; color: var(--ink-2); letter-spacing: .06em; text-transform: uppercase; margin-top: 6px; }
-
-  /* -- Sections ------------------------------------------------- */
-  section { margin-bottom: 110px; scroll-margin-top: 96px; }
-  .sec-head { max-width: 62ch; margin-bottom: 44px; }
-  .sec-head h2 {
-    font-family: var(--display); font-weight: 400;
-    font-size: clamp(28px, 3.6vw, 40px); line-height: 1.15;
-    margin: 0 0 14px; text-wrap: balance;
-  }
-  .sec-head p { color: var(--ink-2); margin: 0; }
-
-  /* capability cards */
-  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-  @media (max-width: 880px) { .cards { grid-template-columns: repeat(2, 1fr); } }
-  @media (max-width: 580px) { .cards { grid-template-columns: 1fr; } }
-  .card {
-    border-radius: var(--r-md); padding: 26px 24px;
-    transition: transform .22s ease, background .22s ease, border-color .22s ease;
-  }
-  .card:hover { transform: translateY(-4px); background: var(--glass-strong); border-color: var(--edge-bright); }
-  .card .glyph {
-    font-family: var(--mono); font-size: 20px; color: var(--amber);
-    display: inline-grid; place-items: center;
-    width: 44px; height: 44px; border-radius: 12px;
-    background: rgba(232,164,92,.10);
-    border: 1px solid rgba(232,164,92,.25);
-    margin-bottom: 16px;
-  }
-  .card h3 { font-family: var(--display); font-weight: 400; font-size: 18px; margin: 0 0 8px; }
-  .card p { font-size: 13.8px; color: var(--ink-2); margin: 0 0 12px; }
-  .card .ref { font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); letter-spacing: .02em; }
-
-  /* -- Sample output (real screenshots + demo) ------------------- */
-  .shot-frame {
-    border-radius: var(--r-md); overflow: hidden;
-    background: rgba(0,0,0,.2);
-  }
-  .shot-frame img, .shot-frame video { width: 100%; display: block; }
-  figure { margin: 0; }
-  figcaption { margin-top: 14px; font-size: 13px; color: var(--ink-2); }
-  figcaption b { color: var(--amber); font-family: var(--mono); font-size: 11.5px; letter-spacing: .03em; font-weight: 600; }
-  .shots-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-top: 28px; }
-
-  /* -- App window mock (N1 design target) ------------------------ */
-  .app-window {
-    border-radius: var(--r-lg); overflow: hidden;
-    box-shadow:
-      inset 0 1px 0 rgba(255,255,255,.24),
-      0 40px 90px rgba(0,0,0,.55),
-      0 0 0 1px rgba(255,255,255,.09);
-  }
-  .titlebar {
-    display: flex; align-items: center; gap: 8px;
-    padding: 13px 18px;
-    background: rgba(255,255,255,.045);
-    border-bottom: 1px solid rgba(255,255,255,.09);
-  }
-  .dot { width: 11px; height: 11px; border-radius: 50%; background: rgba(255,255,255,.18); box-shadow: inset 0 1px 1px rgba(255,255,255,.3); }
-  .titlebar .t {
-    flex: 1; text-align: center; font-size: 12.5px; color: var(--ink-2);
-    font-family: var(--mono); letter-spacing: .03em;
-  }
-  .titlebar .lic { font-size: 11px; color: var(--pass); font-family: var(--mono); }
-
-  .app-body { display: grid; grid-template-columns: 218px 1fr; min-height: 470px; }
-  @media (max-width: 760px) { .app-body { grid-template-columns: 1fr; } }
-
-  .sidebar {
-    background: rgba(0,0,0,.22);
-    border-right: 1px solid rgba(255,255,255,.07);
-    padding: 18px 12px;
-    display: flex; flex-direction: column; gap: 6px;
-  }
-  @media (max-width: 760px) { .sidebar { flex-direction: row; overflow-x: auto; border-right: none; border-bottom: 1px solid rgba(255,255,255,.07); } }
-  .side-item {
-    display: flex; align-items: center; gap: 11px;
-    padding: 10px 14px; border-radius: 12px;
-    font-size: 13.5px; color: var(--ink-2);
-    border: 1px solid transparent; white-space: nowrap;
-  }
-  .side-item .g { font-family: var(--mono); color: var(--ink-3); }
-  .side-item.active {
-    color: var(--ink);
-    background: rgba(232,164,92,.12);
-    border-color: rgba(232,164,92,.3);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.14);
-  }
-  .side-item.active .g { color: var(--amber); }
-  .side-sep { margin: 12px 14px 6px; font-size: 10.5px; letter-spacing: .18em; color: var(--ink-3); text-transform: uppercase; }
-  @media (max-width: 760px) { .side-sep { display: none; } }
-
-  .pane { padding: 26px 28px; }
-  .pane-head { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 20px; }
-  .pane-head h4 { font-family: var(--display); font-weight: 400; font-size: 21px; margin: 0; }
-  .pane-head .code { font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); }
-
-  .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 22px; margin-bottom: 26px; }
-  @media (max-width: 560px) { .field-grid { grid-template-columns: 1fr; } }
-  .field {
-    display: flex; justify-content: space-between; align-items: center; gap: 12px;
-    padding: 9px 14px; border-radius: 11px;
-    background: rgba(255,255,255,.04);
-    border: 1px solid rgba(255,255,255,.09);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.1);
-    font-size: 13px;
-  }
-  .field .k { color: var(--ink-2); }
-  .field .v { font-family: var(--mono); color: var(--ink); font-variant-numeric: tabular-nums; }
-  .field .v small { color: var(--ink-3); }
-
-  .results h5 {
-    font-size: 11px; letter-spacing: .18em; text-transform: uppercase;
-    color: var(--ink-3); margin: 0 0 14px;
-  }
-  .res-row { display: grid; grid-template-columns: 200px 1fr 74px 64px; gap: 14px; align-items: center; padding: 8px 0; font-size: 13px; }
-  @media (max-width: 640px) { .res-row { grid-template-columns: 1fr 70px 60px; } .res-row .bar-track { display: none; } }
-  .res-row .name { color: var(--ink-2); }
-  .bar-track { height: 6px; border-radius: 999px; background: rgba(255,255,255,.07); overflow: hidden; box-shadow: inset 0 1px 2px rgba(0,0,0,.35); }
-  .bar { height: 100%; border-radius: 999px; background: linear-gradient(90deg, rgba(111,207,142,.55), var(--pass)); box-shadow: 0 0 10px rgba(111,207,142,.35); }
-  .bar.warn { background: linear-gradient(90deg, rgba(232,164,92,.55), var(--amber)); box-shadow: 0 0 10px rgba(232,164,92,.3); }
-  .res-row .util { font-family: var(--mono); font-size: 12.5px; text-align: right; color: var(--ink); font-variant-numeric: tabular-nums; }
-  .chip {
-    font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em;
-    padding: 3px 9px; border-radius: 999px; text-align: center;
-  }
-  .chip.pass { color: var(--pass); background: rgba(111,207,142,.1); border: 1px solid rgba(111,207,142,.35); }
-  .pane .note {
-    margin-top: 20px; padding: 12px 16px; border-radius: 11px;
-    font-size: 12.5px; color: var(--ink-2);
-    background: rgba(232,164,92,.07); border: 1px solid rgba(232,164,92,.22);
-  }
-  .pane .note b { color: var(--amber); font-weight: 600; }
-
-  .mock-caption { text-align: center; color: var(--ink-3); font-size: 12.5px; margin-top: 18px; }
-
-  /* -- Verification table ----------------------------------------- */
-  .tbl-wrap { overflow-x: auto; border-radius: var(--r-md); }
-  table.vtable { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-  table.vtable caption {
-    text-align: left; font: 600 11px/1 var(--mono); letter-spacing: .12em;
-    text-transform: uppercase; color: var(--ink-3); padding: 18px 22px 0;
-  }
-  table.vtable th {
-    text-align: left; padding: 12px 22px; font-size: 12px; font-weight: 600;
-    letter-spacing: .04em; color: var(--ink-2); text-transform: uppercase;
-    border-bottom: 1px solid rgba(255,255,255,.14);
-  }
-  table.vtable td { padding: 12px 22px; border-bottom: 1px solid rgba(255,255,255,.07); color: var(--ink-2); }
-  table.vtable tr:last-child td { border-bottom: none; }
-  table.vtable td.tnum { font-family: var(--mono); color: var(--amber); font-variant-numeric: tabular-nums; }
-  table.vtable td.status { font-family: var(--mono); font-size: 12px; color: var(--pass); white-space: nowrap; }
-  table.vtable tr:hover td { color: var(--ink); }
-
-  /* -- Verification / defects list -------------------------------- */
-  .defects { border-radius: var(--r-lg); padding: 34px 36px; }
-  @media (max-width: 560px) { .defects { padding: 26px 20px; } }
-  .defects ol { margin: 0; padding: 0; list-style: none; counter-reset: d; display: grid; gap: 0; }
-  .defects li {
-    counter-increment: d;
-    display: grid; grid-template-columns: 52px 1fr; gap: 18px;
-    padding: 15px 0; border-bottom: 1px solid rgba(255,255,255,.07);
-    font-size: 14px; color: var(--ink-2);
-  }
-  .defects li:last-child { border-bottom: none; }
-  .defects li::before {
-    content: "0" counter(d);
-    font-family: var(--mono); font-size: 13px; color: var(--amber);
-    padding-top: 2px;
-  }
-  .defects li b { color: var(--ink); font-weight: 600; }
-  .defects li .vc { font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); }
-
-  /* -- CTA + footer --------------------------------------------- */
-  .cta-final {
-    border-radius: var(--r-lg); padding: 56px 40px; text-align: center;
-    background:
-      radial-gradient(60% 120% at 50% 0%, rgba(232,164,92,.13), transparent 70%),
-      var(--glass);
-  }
-  .cta-final h2 { font-family: var(--display); font-weight: 400; font-size: clamp(26px, 3.4vw, 38px); margin: 0 0 14px; text-wrap: balance; }
-  .cta-final p { color: var(--ink-2); max-width: 52ch; margin: 0 auto 26px; }
-  .cta-final .meta-row { justify-content: center; display: flex; margin-top: 16px; }
-
-  footer { padding: 0 0 60px; color: var(--ink-3); font-size: 12.5px; }
-  .titleblock {
-    display: grid; grid-template-columns: 1.3fr 1fr 1fr;
-    border-radius: var(--r-md); overflow: hidden; margin-bottom: 22px;
-  }
-  @media (max-width: 640px) { .titleblock { grid-template-columns: 1fr; } }
-  .titleblock > div { padding: 18px 22px; border-right: 1px solid rgba(255,255,255,.08); }
-  @media (max-width: 640px) { .titleblock > div { border-right: none; border-bottom: 1px solid rgba(255,255,255,.08); } .titleblock > div:last-child { border-bottom: none; } }
-  .titleblock > div:last-child { border-right: none; }
-  .titleblock .k {
-    font: 600 10.5px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase;
-    color: var(--ink-3); margin: 0 0 8px;
-  }
-  .titleblock .v { color: var(--ink-2); margin: 0; font-size: 13.5px; }
-  .titleblock .v a { color: var(--amber); text-decoration: none; }
-  .titleblock .v a:hover { text-decoration: underline; }
-  footer .disclaimer { max-width: 68ch; line-height: 1.6; }
-  footer .copyright { margin-top: 16px; }
-</style>
+<link rel="icon" href="assets/icon.png">
+<link rel="preload" href="assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
+<a href="#main" class="sr-only focus:not-sr-only">Skip to content</a>
+<div class="sheet" id="top">
 
-<div class="backdrop" aria-hidden="true"></div>
-
-<nav>
-  <div class="nav-pill glass">
-    <a class="wordmark" href="#top">Verna<b>Struct</b></a>
-    <div class="nav-links">
-      <a href="#modules">Modules</a>
-      <a href="#samples">Sample output</a>
-      <a href="#app">The App</a>
-      <a href="#verification">Verification</a>
-      <a href="writing/index.html">Writing</a>
-    </div>
-  </div>
-</nav>
-
-<div class="wrap" id="top">
-
-  <header class="hero">
-    <div>
-      <div class="eyebrow">Structural design for vernacular architecture</div>
-      <h1>Structural truth for <b>vernacular</b> buildings.</h1>
-      <p class="lede">Assess and strengthen <b>adobe, traditional timber, and
-        stone masonry</b> &#8212; with heritage damage factors, EN&nbsp;1998-3
-        knowledge levels, and a defensible, code-referenced report an engineer
-        can cite.</p>
-      <div class="cta-row">
-        <a class="btn btn-amber" href="mailto:beta@vernastruct.com?subject=VernaStruct%20beta">Join the beta list</a>
-        <a class="btn btn-glass glass-quiet" href="verification/index.html">Read the Verification Manual</a>
-      </div>
-      <p class="meta-row"><span>Windows desktop</span><span>fully offline</span><span>30-day free trial at launch</span></p>
-    </div>
-    <div class="stamp glass">
-      <div class="ring">VERIFIED<span>150+</span>TESTS PASS</div>
-      <p><b>17 verification cases</b> &#8212; hand calculations and published
-      worked examples, pinned as regression tests. This stamp is earned, not
-      drawn.</p>
-    </div>
+  <header class="titleblock">
+    <div class="tb-wide"><a class="wordmark" href="#top">VernaStruct</a><span class="tb-k">Structural checks for vernacular buildings</span></div>
+    <div class="tb-wide"><span class="tb-k">Sheets</span>
+      <nav class="tb-nav" aria-label="Sections">
+        <a href="#modules">Elements</a><a href="#library">Heritage library</a><a href="#samples">Sample output</a><a href="#verification">Verification</a><a href="writing/index.html">Writing</a>
+      </nav></div>
+    <div><span class="tb-k">Made by</span><span class="tb-v">H. Salama</span></div>
+    <div><span class="tb-k">Checked against</span><span class="tb-v">29 verification cases</span></div>
+    <div><span class="tb-k">Rev</span><span class="tb-v">7.7.0</span></div>
   </header>
 
-  <div class="stats glass-quiet">
-    <div class="stat"><div class="n">17</div><div class="l">Verification cases</div></div>
-    <div class="stat"><div class="n">5</div><div class="l">vs. published worked examples</div></div>
-    <div class="stat"><div class="n">6</div><div class="l">Real defects caught &amp; fixed</div></div>
-    <div class="stat"><div class="n">193</div><div class="l">Automated tests, every build</div></div>
-  </div>
-
-  <section id="modules">
-    <div class="sec-head">
-      <h2>Built for conservation engineers</h2>
-      <p>General FEM packages have no adobe, no palm or athel timber, no
-         damage factors, no ICOMOS logic. VernaStruct is a specialised member
-         checker for traditional construction &#8212; fast, code-referenced,
-         and honest about its assumptions.</p>
+  <main id="main">
+  <section class="row">
+    <div class="ref pad-t"></div>
+    <div class="calc pad-t pad-b">
+      <h1 class="h1">Adobe, athel and stone, checked line by line.</h1>
+      <p class="lede mt-7">VernaStruct is a desktop calculation tool for engineers who assess traditional buildings. Every check cites its code clause, states its reductions, and exports as a report you can sign.</p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a class="btn btn-ink" href="mailto:beta@vernastruct.com?subject=VernaStruct%20beta">Join the beta list</a>
+        <a class="btn btn-line" href="verification/index.html">Read the Verification Manual</a>
+      </div>
+      <p class="small mt-5">Windows desktop. Works fully offline. 30-day free trial at launch.</p>
     </div>
-    <div class="cards">
-      <div class="card glass-quiet">
-        <div class="glyph">&#8962;</div>
-        <h3>Roofs</h3>
-        <p>Round-timber joists and steel or bundled-trunk main beams, with the
-           traditional earth-layer dead-load stack built in.</p>
-        <div class="ref">NDS 2018 &#183; EN 1995-1-1 &#183; AISC 360 &#167;F2 &#183; EN 1993-1-1</div>
-      </div>
-      <div class="card glass-quiet">
-        <div class="glyph">&#9638;</div>
-        <h3>Walls</h3>
-        <p>Adobe compression, shear with the hard code cap, H/t limits, wind
-           and seismic in-plane checks, overturning.</p>
-        <div class="ref">SBC 902-2024 &#167;806 &#183; EN 1996-1-1</div>
-      </div>
-      <div class="card glass-quiet">
-        <div class="glyph">&#9009;</div>
-        <h3>Columns</h3>
-        <p>Compression-plus-bending interaction with slenderness, including a
-           tapered palm-trunk preset &#8212; a section no other tool has.</p>
-        <div class="ref">NDS 2018 Ch. 15 &#183; &#167;3.7.2 tapered</div>
-      </div>
-      <div class="card glass-quiet">
-        <div class="glyph">&#9661;</div>
-        <h3>Foundations</h3>
-        <p>Strip and pad bearing with Meyerhof effective width, elastic
-           settlement against the masonry serviceability criterion.</p>
-        <div class="ref">SBC 303-2018 &#183; Skempton &amp; MacDonald</div>
-      </div>
-      <div class="card glass-quiet">
-        <div class="glyph">&#9680;</div>
-        <h3>Damage factors</h3>
-        <p>Observed deterioration derates capacity &#8212; 1.00 sound to 0.50
-           severe &#8212; stated explicitly in every report, per element.</p>
-        <div class="ref">ICOMOS ISCARSAH &#183; ASCE 41 aligned</div>
-      </div>
-      <div class="card glass-quiet">
-        <div class="glyph">&#9706;</div>
-        <h3>Knowledge levels</h3>
-        <p>How well you know the material is a second, orthogonal axis:
-           KL1&#8211;KL3 confidence factors divide strengths before design.</p>
-        <div class="ref">EN 1998-3 &#167;3.3 &#183; CF 1.35 / 1.20 / 1.00</div>
-      </div>
-    </div>
+    <div class="out pad-t"></div>
   </section>
 
-  <section id="samples">
-    <div class="sec-head">
-      <h2>Real output, real numbers</h2>
-      <p>From an anonymised assessment scenario &#8212; a damaged adobe house
-         under seismic load &#8212; exported directly by the app, unedited.</p>
+  <section aria-labelledby="calc-title">
+    <div class="row calc-head">
+      <div class="ref py-2 font-semibold">Ref</div>
+      <div class="calc py-2 small font-semibold">Calculation</div>
+      <div class="out py-2 small font-semibold">Utilization</div>
     </div>
-
-    <figure style="margin-bottom:28px">
-      <div class="shot-frame glass-quiet">
-        <video controls muted playsinline preload="metadata"
-               poster="assets/demo-poster.jpg"
-               aria-label="45-second silent demo: a full-building check with an honest FAIL and its quantitative strengthening recommendations">
-          <source src="assets/demo.mp4" type="video/mp4">
-        </video>
-      </div>
-      <figcaption><b>DEMO &#8212;</b> 45 seconds, silent: a full building
-      checked, one honest FAIL, and the quantitative strengthening advice
-      that follows. Built from real exported output.</figcaption>
-    </figure>
-
-    <div class="shots-grid">
-      <figure>
-        <div class="shot-frame glass-quiet"><img src="assets/shot-summary.png"
-          alt="VernaStruct report: project information and design summary table with D/C ratios"></div>
-        <figcaption><b>01 / 02 &#8212;</b> Full-building design summary: every
-        element, its governing check, D/C ratio and verdict.</figcaption>
-      </figure>
-      <figure>
-        <div class="shot-frame glass-quiet"><img src="assets/shot-wall.png"
-          alt="VernaStruct report: wall design results — slenderness, axial, in-plane shear, overturning, heritage clauses"></div>
-        <figcaption><b>04 / 08 &#8212;</b> Wall detail: slenderness, axial,
-        in-plane shear &amp; overturning, with every heritage clause
-        cited.</figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <section id="app">
-    <div class="sec-head">
-      <h2>The desktop app, reimagined in glass.</h2>
-      <p>The interface direction for the next generation of VernaStruct: the
-         same four modules and honest verdicts, floating in one calm surface.
-         Numbers below are a real run &#8212; a 3&nbsp;m mud-brick wall,
-         moderate damage, KL2.</p>
-    </div>
-
-    <div class="app-window glass">
-      <div class="titlebar">
-        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
-        <span class="t">VernaStruct 7.2 &#8212; Heritage Structural Designer</span>
-        <span class="lic">&#9679; Licensed</span>
-      </div>
-      <div class="app-body">
-        <div class="sidebar">
-          <div class="side-sep">Modules</div>
-          <div class="side-item"><span class="g">&#8962;</span> Roof</div>
-          <div class="side-item active"><span class="g">&#9638;</span> Walls</div>
-          <div class="side-item"><span class="g">&#9009;</span> Columns</div>
-          <div class="side-item"><span class="g">&#9661;</span> Foundations</div>
-          <div class="side-sep">Output</div>
-          <div class="side-item"><span class="g">&#8801;</span> Building report</div>
-        </div>
-        <div class="pane">
-          <div class="pane-head">
-            <h4>Wall &#8212; Mud Brick (Handmade)</h4>
-            <span class="code">SBC 902-2024 &#167;806 &#183; damage 0.75 &#183; KL2 CF 1.20</span>
-          </div>
-          <div class="field-grid">
-            <div class="field"><span class="k">Height</span><span class="v">3.00 <small>m</small></span></div>
-            <div class="field"><span class="k">Thickness</span><span class="v">0.50 <small>m</small></span></div>
-            <div class="field"><span class="k">Axial dead</span><span class="v">0.50 <small>t/m</small></span></div>
-            <div class="field"><span class="k">Lateral source</span><span class="v">seismic F<small>p</small></span></div>
-          </div>
-          <div class="results">
-            <h5>Checks</h5>
-            <div class="res-row">
-              <span class="name">Axial compression</span>
-              <div class="bar-track"><div class="bar" style="width:42%"></div></div>
-              <span class="util">0.42</span>
-              <span class="chip pass">PASS</span>
-            </div>
-            <div class="res-row">
-              <span class="name">H/t slenderness &#183; limit 6</span>
-              <div class="bar-track"><div class="bar" style="width:100%"></div></div>
-              <span class="util">6.00</span>
-              <span class="chip pass">PASS</span>
-            </div>
-            <div class="res-row">
-              <span class="name">In-plane shear</span>
-              <div class="bar-track"><div class="bar" style="width:31%"></div></div>
-              <span class="util">0.31</span>
-              <span class="chip pass">PASS</span>
-            </div>
-            <div class="res-row">
-              <span class="name">Overturning FS &#183; req 1.5</span>
-              <div class="bar-track"><div class="bar warn" style="width:87%"></div></div>
-              <span class="util">1.72</span>
-              <span class="chip pass">PASS</span>
-            </div>
-          </div>
-          <div class="note">
-            <b>&#167;806.7 applied:</b> adobe shear capacity capped at
-            82.7&nbsp;kPa &#8212; the code cap governs over the tested
-            material value. Stated in the report.
-          </div>
+    <div class="row" style="border-bottom:1px solid var(--color-rule)">
+      <div class="ref pt-6">Athel, library values<br>E = 7.5 GPa<br>F<sub>b</sub> = 7.0 MPa<br>F<sub>v</sub> = 0.9 MPa</div>
+      <div class="calc pt-6 pb-6">
+        <h2 class="h3" id="calc-title">Try a check: round athel joist under an earth roof</h2>
+        <p class="small mt-1 mb-5">Service load 0.150 t/m, load duration C<sub>D</sub> = 0.9, creep factor 2.0. Move the span and the diameter.</p>
+        <div class="controls">
+          <div class="ctl"><label for="in-span">Span L <output id="out-span" for="in-span">3.50 m</output></label>
+            <input id="in-span" type="range" min="2" max="5" step="0.05" value="3.5"></div>
+          <div class="ctl"><label for="in-dia">Trunk diameter d <output id="out-dia" for="in-dia">200 mm</output></label>
+            <input id="in-dia" type="range" min="120" max="300" step="10" value="200"></div>
+          <fieldset class="ctl"><legend>Service condition</legend>
+            <div class="seg">
+              <input type="radio" name="svc" id="svc-wet" value="wet" checked><label for="svc-wet">Wet</label>
+              <input type="radio" name="svc" id="svc-dry" value="dry"><label for="svc-dry">Dry</label>
+            </div></fieldset>
         </div>
       </div>
+      <div class="out pt-6"></div>
     </div>
-    <p class="mock-caption">Static concept mock &#8212; the production app runs on the verified engine shown in the numbers above.</p>
-  </section>
-
-  <section id="verification">
-    <div class="sec-head">
-      <h2>Verified before it is sold</h2>
-      <p>Nobody should trust structural software on faith. Every check is
-         pinned against an independent hand calculation or a published
-         worked example &#8212; and the full manual ships with the product.</p>
+    
+    <div class="row calc-line" id="row-bend">
+      <div class="ref">NDS 2018<br>Table 4.3.1</div>
+      <div class="calc"><span class="calc-name">Bending</span><span class="eq" id="eq-bend"></span></div>
+      <div class="out"><span class="util"><span>0.00</span></span><svg class="mark" viewBox="0 0 31 31" role="img" aria-label="passes"><path d="M4 17 L12 25 L27 6"/></svg><span class="verdict"></span><span class="gov small" hidden>governs</span></div>
     </div>
-
-    <div class="tbl-wrap glass-quiet" style="margin-bottom:32px">
-      <table class="vtable">
-        <caption>Selected cases &#8212; full record in the Verification Manual</caption>
-        <thead><tr><th>Case</th><th>Cross-check source</th><th>Module</th><th>Result</th></tr></thead>
-        <tbody>
-          <tr><td class="tnum">VC-13</td><td>Structville, published EN 1995-1-1 worked example</td><td>codes.ec5</td><td class="status">PASS</td></tr>
-          <tr><td class="tnum">VC-14</td><td>Structville, published EN 1996-1-1 worked example</td><td>codes.ec6</td><td class="status">PASS</td></tr>
-          <tr><td class="tnum">VC-15</td><td>Swedish Wood, official Eurocode 5 textbook (Vol. 3)</td><td>codes.ec5</td><td class="status">PASS &#8212; caught a real defect</td></tr>
-          <tr><td class="tnum">VC-16</td><td>Published NTC / Circolare 2019 assessment practice</td><td>codes.knowledge</td><td class="status">PASS</td></tr>
-          <tr><td class="tnum">VC-17</td><td>Published EN 1993-1-1 section tables (HEB200, Class 1)</td><td>codes.ec3</td><td class="status">PASS</td></tr>
-        </tbody>
-      </table>
+    
+    <div class="row calc-line" id="row-shear">
+      <div class="ref">NDS 2018<br>Table 4.3.1, §2.3.2</div>
+      <div class="calc"><span class="calc-name">Shear</span><span class="eq" id="eq-shear"></span></div>
+      <div class="out"><span class="util"><span>0.00</span></span><svg class="mark" viewBox="0 0 31 31" role="img" aria-label="passes"><path d="M4 17 L12 25 L27 6"/></svg><span class="verdict"></span><span class="gov small" hidden>governs</span></div>
     </div>
-
-    <div class="defects glass-quiet">
-      <ol>
-        <li><div><b>Adobe out-of-plane bending overstated 1000&#215;</b> &#8212; N&#183;m read as kN&#183;m; unconservative. Fixed, pinned. <span class="vc">VC-03</span></div></li>
-        <li><div><b>Pad-footing pressure overstated 1000&#215;</b> &#8212; the pad branch had never been numerically exercised. <span class="vc">VC-04</span></div></li>
-        <li><div><b>Governing utilization omitted creep</b> &#8212; long-term deflection missing from the reported maximum. <span class="vc">VC-05</span></div></li>
-        <li><div><b>Column stability factor shortcut</b> &#8212; C<sub>P</sub> forced to 1.0 for stocky columns, ~4% unconservative. <span class="vc">VC-06</span></div></li>
-        <li><div><b>EC5 shear crack factor missing</b> &#8212; &#167;6.1.7 k<sub>cr</sub> = 0.67 omitted; shear understated 1.49&#215;. Caught by the Swedish Wood textbook example. <span class="vc">VC-15</span></div></li>
-        <li><div><b>Default beam section modulus digit-swap</b> &#8212; HEA200 W<sub>x</sub> 368.5 vs published 388.6 cm&#179;; caught by the library-wide W<sub>x</sub> &#8776; 2I<sub>x</sub>/h consistency test. <span class="vc">Library integrity</span></div></li>
-      </ol>
+    
+    <div class="row calc-line" id="row-defl">
+      <div class="ref">Service limit L/360</div>
+      <div class="calc"><span class="calc-name">Deflection</span><span class="eq" id="eq-defl"></span></div>
+      <div class="out"><span class="util"><span>0.00</span></span><svg class="mark" viewBox="0 0 31 31" role="img" aria-label="passes"><path d="M4 17 L12 25 L27 6"/></svg><span class="verdict"></span><span class="gov small" hidden>governs</span></div>
     </div>
-    <p style="margin-top:26px"><a class="btn btn-glass glass-quiet" href="verification/index.html">Browse the full Verification Manual &#8594;</a></p>
-  </section>
-
-  <section>
-    <div class="cta-final glass">
-      <h2>Built by a heritage structural engineer.<br>Verified like one.</h2>
-      <p>VernaStruct is entering closed beta for conservation engineers &#8212;
-         free beta access and a free v1.0 license for structured feedback.</p>
-      <a class="btn btn-amber" href="mailto:beta@vernastruct.com?subject=VernaStruct%20beta%20request&body=Name%3A%0ARole%20%2F%20organisation%3A%0AWhat%20do%20you%20assess%20most%20(adobe%20%2F%20timber%20%2F%20stone)%3F%0ACountry%20%2F%20design%20codes%20you%20use%3A">Request a beta invite</a>
-      <p class="meta-row"><span>One email</span><span>No newsletter</span></p>
+    
+    <div class="row calc-line" id="row-lt">
+      <div class="ref">NDS 2018 §3.5.2<br>unseasoned timber</div>
+      <div class="calc"><span class="calc-name">Long-term deflection</span><span class="eq" id="eq-lt"></span></div>
+      <div class="out"><span class="util"><span>0.00</span></span><svg class="mark" viewBox="0 0 31 31" role="img" aria-label="passes"><path d="M4 17 L12 25 L27 6"/></svg><span class="verdict"></span><span class="gov small" hidden>governs</span></div>
+    </div>
+    <div class="row">
+      <div class="ref"></div>
+      <div class="calc pt-5 pb-16">
+        <p class="pen-note" id="calc-note" style="transform:rotate(-1.5deg);transform-origin:left">
+          <span id="note-vc05">These are the inputs of case VC-05. <a href="verification/VC-05_timber_longterm_deflection.html">The manual shows the same numbers.</a></span>
+          <span id="note-own" hidden>Your numbers now, same formulas as case VC-05.</span>
+        </p>
+        <p class="small mt-3">This page runs four formulas. The desktop app runs the full check, with damage and knowledge reductions, and writes the report.</p>
+      </div>
+      <div class="out"></div>
     </div>
   </section>
+
+  <section id="modules" class="sheet-break">
+    <div class="row"><div class="ref pad-t"></div>
+      <div class="calc pad-t pb-10">
+        <h2 class="h2">Four elements, each checked to a named clause</h2>
+        <p class="prose-w mt-5">General analysis packages have no adobe, no palm or athel timber and no damage factors. VernaStruct checks one member at a time, the way a conservation engineer does by hand, and says which clause each number comes from.</p>
+      </div><div class="out pad-t"></div></div>
+    
+    <div class="row elem"><div class="ref">NDS 2018<br>EN 1995-1-1<br>AISC 360 §F2<br>EN 1993-1-1</div><div class="calc"><h3 class="h3">Roofs</h3><p class="prose-w mt-1">Round-timber joists, and main beams in steel or bundled trunks, under the traditional earth roof. Creep on the sustained load, and dead load alone at its own duration factor.</p></div><div class="out"></div></div>
+    
+    <div class="row elem"><div class="ref">SBC 902-2024 §806<br>EN 1996-1-1</div><div class="calc"><h3 class="h3">Walls</h3><p class="prose-w mt-1">Adobe and stone masonry: compression, height-to-thickness limits, shear along the wall, face bending, and overturning under wind or seismic load.</p></div><div class="out"></div></div>
+    
+    <div class="row elem"><div class="ref">NDS 2018 Ch. 15<br>§3.7.2 tapered</div><div class="calc"><h3 class="h3">Columns</h3><p class="prose-w mt-1">Compression with bending and slenderness, including the tapered palm trunk, a section general tools do not carry.</p></div><div class="out"></div></div>
+    
+    <div class="row elem"><div class="ref">SBC 303-2018<br>Meyerhof<br>Skempton &amp; MacDonald</div><div class="calc"><h3 class="h3">Foundations</h3><p class="prose-w mt-1">Strip and pad footings: bearing on the effective width, eccentricity, and elastic settlement against a limit suited to masonry.</p></div><div class="out"></div></div>
+
+    <div class="row elem">
+      <div class="ref pt-12">ICOMOS ISCARSAH<br>ASCE 41 aligned<br><br>EN 1998-3 §3.3</div>
+      <div class="calc pt-12 pad-b">
+        <h3 class="h2" style="font-size:clamp(1.6rem,3.2vw,2.25rem)">Two reductions, kept apart</h3>
+        <p class="prose-w mt-4">What you observed and how well you know the material are different questions. The damage factor multiplies capacity for the condition you found: 1.00 sound, 0.90 minor, 0.75 moderate, 0.50 severe. The confidence factor divides strength by how much you tested: 1.35, 1.20 or 1.00 for knowledge levels KL1 to KL3.</p>
+        <p class="eq mt-5" style="font-size:1.1875rem">moderate damage at KL2: &nbsp; 0.75 / 1.20 = 0.625 of the tested strength</p>
+        <p class="prose-w mt-4">A single lumped "0.7" would be 12% too generous here. Both factors are printed per element in every report. <a href="writing/2026-08-two-reductions.html">Read the method note</a></p>
+      </div>
+      <div class="out pt-12"><span class="result-box">0.625</span><p class="small mt-2">combined factor, moderate damage at KL2</p></div>
+    </div>
+  </section>
+
+  <section id="library" class="sheet-break">
+    <div class="row"><div class="ref pad-t">SBC 902-2024 §408, §807<br>Venice Charter Art. 10</div>
+      <div class="calc pad-t pb-10">
+        <h2 class="h2">A library of the materials these buildings are made of</h2>
+        <p class="prose-w mt-5">Athel and palm trunks, handmade mud brick, rubble stone, lime and earth. The library carries them as starting values with their source stated, and every one can be replaced by your own test result.</p>
+      </div><div class="out pad-t"></div></div>
+<div class="row"><div class="ref pt-2">Strengthening details</div><div class="calc pt-2 pb-8"><h3 class="h3">Details from our heritage library</h3><p class="prose-w small mt-1">Typical repair and strengthening details for earth and stone buildings. Open a sheet to see it full size.</p></div><div class="out"></div></div>
+    <div class="plates plates-2">
+      <figure class="plate">
+        <a class="plate-img" href="assets/details/drainage-strip.webp" target="_blank" rel="noopener"><img src="assets/details/drainage-strip.webp" width="822" height="541" loading="lazy" alt="Drainage strip along an existing stone wall: Section at the wall, section at the seat, grille and frame, and the corner plan. Gravel bed on geotextile that stops short of the wall, a lift-out stainless grille, and new stone laid half under the old base."></a>
+        <figcaption><span class="plate-no">1</span><span class="plate-t">Drainage strip along an existing stone wall</span><span class="plate-d">Section at the wall, section at the seat, grille and frame, and the corner plan. Gravel bed on geotextile that stops short of the wall, a lift-out stainless grille, and new stone laid half under the old base.</span><span class="plate-r">Sheet of four details, 1:2.5 to 1:20</span></figcaption>
+      </figure>
+      <figure class="plate">
+        <a class="plate-img" href="assets/details/tie-rod-pillars.webp" target="_blank" rel="noopener"><img src="assets/details/tie-rod-pillars.webp" width="817" height="663" loading="lazy" alt="Tie rod and cap tie for mud-brick pillars: Stainless tie rod through two mud-brick pillars on a sandstone base, with the rod end, the pillar junction, the timber cap tie at a corner and the parapet cap."></a>
+        <figcaption><span class="plate-no">2</span><span class="plate-t">Tie rod and cap tie for mud-brick pillars</span><span class="plate-d">Stainless tie rod through two mud-brick pillars on a sandstone base, with the rod end, the pillar junction, the timber cap tie at a corner and the parapet cap.</span><span class="plate-r">Sheet of five details, 1:10 to 1:30</span></figcaption>
+      </figure>
+      <figure class="plate">
+        <a class="plate-img" href="assets/details/lining-wall-corner.webp" target="_blank" rel="noopener"><img src="assets/details/lining-wall-corner.webp" width="800" height="695" loading="lazy" alt="Inner lining wall at an existing rubble wall: Double wall to the ceiling with a 50 mm cavity, sandstone ties above the damp level, stainless rods below it, and the underpinning at the corner."></a>
+        <figcaption><span class="plate-no">3</span><span class="plate-t">Inner lining wall at an existing rubble wall</span><span class="plate-d">Double wall to the ceiling with a 50 mm cavity, sandstone ties above the damp level, stainless rods below it, and the underpinning at the corner.</span><span class="plate-r">Sheet of four details, 1:20 to 1:50</span></figcaption>
+      </figure>
+      <figure class="plate">
+        <a class="plate-img" href="assets/details/underpinning-plan.webp" target="_blank" rel="noopener"><img src="assets/details/underpinning-plan.webp" width="816" height="544" loading="lazy" alt="Underpinning plan for an existing building: Where the new base goes under the old walls and pier footings, with the site rules: new base below the old, never dig both faces of a wall, prop doors and windows first."></a>
+        <figcaption><span class="plate-no">4</span><span class="plate-t">Underpinning plan for an existing building</span><span class="plate-d">Where the new base goes under the old walls and pier footings, with the site rules: new base below the old, never dig both faces of a wall, prop doors and windows first.</span><span class="plate-r">Plan, 1:100</span></figcaption>
+      </figure>
+    </div>
+    <p class="small px-5 py-3" style="border-bottom:1px solid var(--color-rule)">Typical details for illustration. Dimensions and materials are confirmed by survey for each building.</p>
+
+    <div class="row elem">
+      <div class="ref">Traditional earth roof, default build-up<br><br>Section, not to scale</div>
+      <div class="calc">
+        <h3 class="h3">The earth roof, layer by layer</h3>
+        <div class="layers mt-4" role="table" aria-label="Roof build-up: layer, thickness, dead load in tonnes per square metre">
+          <div class="layer layer-h"><span></span><span class="ln">Layer, top down</span><span class="lt">Thickness</span><span class="ll">t/m²</span></div>
+          <div class="layer"><span class="hatch h-mud_cap_finish" aria-hidden="true"></span><span class="ln">Mud cap, laid to fall</span><span class="lt">20 mm</span><span class="ll">0.032</span></div>
+          <div class="layer"><span class="hatch h-lime_plaster_waterproof" aria-hidden="true"></span><span class="ln">Lime or earth plaster</span><span class="lt">30 mm</span><span class="ll">0.051</span></div>
+          <div class="layer"><span class="hatch h-compacted_earth" aria-hidden="true"></span><span class="ln">Compacted earth fill</span><span class="lt">80 mm</span><span class="ll">0.136</span></div>
+          <div class="layer"><span class="hatch h-timber_boarding" aria-hidden="true"></span><span class="ln">Boarding or reed matting</span><span class="lt">25 mm</span><span class="ll">0.015</span></div>
+          <div class="layer layer-j"><span class="hatch h-joists" aria-hidden="true"></span><span class="ln">Athel or palm joists</span><span class="lt">at 300 mm</span><span class="ll">self-weight</span></div>
+        </div>
+        <p class="prose-w small mt-4">Change a thickness or swap a layer, to straw-stabilised earth or an NHL 3.5 render for example, and the joists are checked again under the new load.</p>
+      </div>
+      <div class="out"><span class="result-box">0.234</span><p class="small mt-2">t/m² on the joists, before their own weight</p></div>
+    </div>
+
+    <div class="row elem">
+      <div class="ref">Allowable stresses<br>NDS format<br><br>EN 338 class where one exists</div>
+      <div class="calc">
+        <h3 class="h3">Timber</h3>
+        <div class="overflow-x-auto mt-3"><table class="vt">
+          <thead><tr><th>Species</th><th>E, GPa</th><th>Density, kg/m³</th><th>F<sub>b</sub>, MPa</th><th>F<sub>v</sub>, MPa</th><th>Eurocode basis</th></tr></thead>
+          <tbody>
+            <tr><td>Athel</td><td>7.5</td><td>700</td><td>7</td><td>0.9</td><td>Derived, KL1 enforced</td></tr>
+            <tr><td>Date palm trunk</td><td>6.5</td><td>550</td><td>6</td><td>0.8</td><td>Derived, KL1 enforced</td></tr>
+            <tr><td>Acacia</td><td>9</td><td>650</td><td>8</td><td>1</td><td>Derived, KL1 enforced</td></tr>
+            <tr><td>Imported pine</td><td>10</td><td>500</td><td>10</td><td>1.2</td><td>EN 338 C22</td></tr>
+            <tr><td>Oak</td><td>12</td><td>720</td><td>12</td><td>1.5</td><td>EN 338 D30</td></tr>
+          </tbody></table></div>
+        <p class="prose-w small mt-3">Athel, palm and acacia have no EN 338 strength class. Under the Eurocode profile the app holds them at knowledge level KL1 until site tests replace the derived values.</p>
+      </div>
+      <div class="out"></div>
+    </div>
+
+    <div class="row elem">
+      <div class="ref">SBC 902-2024 §806<br>Circolare 2019<br>Table C8.5.I<br>EN 459-1</div>
+      <div class="calc pb-16">
+        <h3 class="h3">Earth, stone and lime</h3>
+        <div class="overflow-x-auto mt-3"><table class="vt">
+          <thead><tr><th>Material</th><th>f<sub>m</sub>, MPa</th><th>E, MPa</th><th>Density, kg/m³</th><th>Source of the value</th></tr></thead>
+          <tbody>
+            <tr><td>Handmade mud brick</td><td>0.12</td><td>150</td><td>1,000</td><td>Field rupture tests, 2024</td></tr>
+            <tr><td>Straw-stabilised earth</td><td>0.1</td><td>120</td><td>1,500</td><td>Library default</td></tr>
+            <tr><td>Rammed earth</td><td>1.8</td><td>900</td><td>2,000</td><td>Library default</td></tr>
+            <tr><td>Rubble stone masonry</td><td>1</td><td>870</td><td>1,900</td><td>Circolare 2019 Table C8.5.I</td></tr>
+            <tr><td>Sandstone masonry, regular units</td><td>3</td><td>1,400</td><td>2,100</td><td>Circolare 2019 Table C8.5.I</td></tr>
+            <tr><td>Limestone ashlar masonry</td><td>5.8</td><td>2,850</td><td>2,200</td><td>Circolare 2019 Table C8.5.I</td></tr>
+            <tr><td>Lime mortar</td><td>1.5</td><td>800</td><td>1,700</td><td>Library default</td></tr>
+            <tr><td>NHL 3.5 render</td><td>4.1</td><td>13,150</td><td>1,800</td><td>EN 459-1 product class</td></tr>
+          </tbody></table></div>
+        <p class="prose-w small mt-3">These are indicative starting values, not design values for your building. Replace them with project test results before design; the report states which values were tested and which were assumed.</p>
+      </div>
+      <div class="out"></div>
+    </div>
+  </section>
+
+  <section id="samples" class="sheet-break">
+    <div class="row"><div class="ref pad-t">Exported by the app, unedited</div>
+      <div class="calc pad-t pad-b">
+        <h2 class="h2">The report an engineer hands over</h2>
+        <p class="prose-w mt-5">From an anonymised scenario: a damaged adobe house under seismic load. One element fails, and the report says so, with the strengthening it would take.</p>
+        <figure class="mt-8">
+          <div class="print"><video controls muted playsinline preload="metadata" poster="assets/demo-poster.jpg" aria-label="45-second silent demo: a full-building check with one failing element and its strengthening recommendations"><source src="assets/demo.mp4" type="video/mp4"></video></div>
+          <figcaption>45 seconds, silent. A full building checked, one honest fail, and the strengthening advice that follows.</figcaption>
+        </figure>
+        <div class="grid gap-8 mt-10 sm:grid-cols-2">
+          <figure><div class="print"><img src="assets/shot-summary.png" width="1055" height="630" loading="lazy" alt="Report page: project information and a design summary table with demand-to-capacity ratios"></div>
+            <figcaption>Design summary: every element, its governing check, ratio and verdict.</figcaption></figure>
+          <figure><div class="print print-crop"><img src="assets/shot-wall.png" width="1055" height="1530" loading="lazy" alt="Report page: wall results for slenderness, axial load, in-plane shear and overturning, with heritage clauses cited"></div>
+            <figcaption>Wall detail: slenderness, axial, in-plane shear and overturning, each with its clause.</figcaption></figure>
+        </div>
+      </div><div class="out pad-t"></div></div>
+  </section>
+
+  <section id="verification" class="sheet-break">
+    <div class="row"><div class="ref pad-t">Hand calculations and published worked examples</div>
+      <div class="calc pad-t pb-10">
+        <h2 class="h2">Checked before it is sold</h2>
+        <p class="prose-w mt-5">Nobody should trust structural software on faith. Each check is compared with an independent hand calculation or a published worked example, then pinned as an automated test. The full manual ships with the product.</p>
+      </div>
+      <div class="out pad-t pb-10"><span class="result-box">29</span><p class="small mt-2 mb-6">verification cases</p><span class="result-box">780+</span><p class="small mt-2">automated tests on every build</p></div></div>
+
+    <div class="row elem">
+      <div class="ref">Against published sources</div>
+      <div class="calc">
+        <div class="overflow-x-auto"><table class="vt">
+          <thead><tr><th>Case</th><th>Compared with</th><th>Result</th></tr></thead>
+          <tbody>
+            <tr><td>VC-13</td><td>Structville, published EN 1995-1-1 worked example</td><td>Agrees</td></tr>
+            <tr><td>VC-14</td><td>Structville, published EN 1996-1-1 worked example</td><td>Agrees to 4 figures</td></tr>
+            <tr><td>VC-15</td><td>Swedish Wood, Eurocode 5 textbook, Vol. 3</td><td>Agrees, after it caught a defect</td></tr>
+            <tr><td>VC-16</td><td>Published NTC and Circolare 2019 assessment practice</td><td>Agrees</td></tr>
+            <tr><td>VC-17</td><td>Published EN 1993-1-1 section tables, HEB200</td><td>Agrees</td></tr>
+          </tbody></table></div>
+      </div><div class="out"></div></div>
+
+    <div class="row elem">
+      <div class="ref">The checker's list</div>
+      <div class="calc pad-b">
+        <h3 class="h3">Nine defects the manual has found so far</h3>
+        <p class="prose-w small mt-1 mb-4">Each was fixed and pinned so it cannot come back. We publish them because a manual that never finds anything is not checking.</p>
+        <div class="found"><span class="vc">VC-03</span><span>Adobe face bending read N·m as kN·m, 1000 times too high. <span class="fix">units fixed</span></span></div><div class="found"><span class="vc">VC-04</span><span>Pad footing pressure 1000 times too high; that branch had never been run with numbers. <span class="fix">units fixed</span></span></div><div class="found"><span class="vc">VC-05</span><span>Reported maximum utilization left out long-term deflection. <span class="fix">creep included</span></span></div><div class="found"><span class="vc">VC-05</span><span>Shear allowable left out the load duration factor, 11% too high. <span class="fix">C<sub>D</sub> applied</span></span></div><div class="found"><span class="vc">VC-06</span><span>Column stability factor forced to 1.0 for stocky columns, about 4% unsafe. <span class="fix">formula restored</span></span></div><div class="found"><span class="vc">VC-15</span><span>Eurocode 5 crack factor k<sub>cr</sub> = 0.67 missing; shear understated 1.49 times. Caught by the Swedish Wood textbook example. <span class="fix">k<sub>cr</sub> added</span></span></div><div class="found"><span class="vc">VC-18</span><span>Roof build-up counted the structural layer twice. <span class="fix">counted once</span></span></div><div class="found"><span class="vc">VC-21</span><span>Bundled main beam applied no adjustment factors, allowables 11% high. <span class="fix">factors applied</span></span></div><div class="found"><span class="vc">Library</span><span>HEA200 section modulus had two digits swapped, 368.5 for 388.6 cm³. <span class="fix">table corrected</span></span></div>
+        <p class="mt-8"><a class="btn btn-line" href="verification/index.html">Browse the Verification Manual</a></p>
+      </div><div class="out"></div></div>
+  </section>
+
+  <section class="sheet-break">
+    <div class="row"><div class="ref pad-t"></div>
+      <div class="calc pad-t pad-b">
+        <h2 class="h2">Built by a heritage structural engineer, and checked like one.</h2>
+        <p class="prose-w mt-5">VernaStruct is entering closed beta for conservation engineers. Beta access is free, and structured feedback earns a free v1.0 licence.</p>
+        <p class="mt-7"><a class="btn btn-ink" href="mailto:beta@vernastruct.com?subject=VernaStruct%20beta%20request&body=Name%3A%0ARole%20%2F%20organisation%3A%0AWhat%20do%20you%20assess%20most%20(adobe%20%2F%20timber%20%2F%20stone)%3F%0ACountry%20%2F%20design%20codes%20you%20use%3A">Request a beta invite</a></p>
+        <p class="small mt-4">One email back. No newsletter.</p>
+      </div><div class="out pad-t"></div></div>
+  </section>
+  </main>
 
   <footer>
-    <div class="titleblock glass-quiet">
-      <div><p class="k">Product</p><p class="v">VernaStruct &#8212; structural design for vernacular architecture</p></div>
-      <div><p class="k">Contact</p><p class="v"><a href="mailto:hello@vernastruct.com">hello@vernastruct.com</a></p></div>
-      <div><p class="k">Author</p><p class="v">Hesham Salama, 2026</p></div>
+    <div class="titleblock">
+      <div class="tb-wide"><span class="tb-k">Product</span><span class="tb-v">VernaStruct, structural checks for vernacular buildings</span></div>
+      <div class="tb-wide"><span class="tb-k">Notes</span><span class="small" style="display:block">A calculation and verification aid, not a design authority. Final responsibility for any structural assessment, design or strengthening decision rests with the licensed professional engineer, under the codes and laws of their jurisdiction.</span></div>
+      <div><span class="tb-k">Contact</span><span class="tb-v"><a href="mailto:hello@vernastruct.com">hello@vernastruct.com</a></span></div>
+      <div><span class="tb-k">Author</span><span class="tb-v">Hesham Salama</span></div>
+      <div><span class="tb-k">Date</span><span class="tb-v">2026</span></div>
     </div>
-    <p class="disclaimer">VernaStruct is a calculation and verification aid,
-      not a design authority. Final responsibility for any structural
-      assessment, design, or strengthening decision rests with the licensed
-      professional engineer, in accordance with the applicable codes and
-      laws of their jurisdiction.</p>
-    <p class="copyright">&#169; 2026 Hesham Salama. All rights reserved.</p>
+    <p class="small px-5 py-4">&#169; 2026 Hesham Salama. All rights reserved.</p>
   </footer>
-
 </div>
-
+<script src="assets/site.js" defer></script>
 </body>
 </html>

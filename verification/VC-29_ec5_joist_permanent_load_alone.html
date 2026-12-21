@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VC-29 — Eurocode Joist: Permanent Load Alone Governs — VernaStruct Verification Manual</title>
+<link rel="icon" type="image/png" href="../assets/icon.png">
+<style>
+:root{--bg:#1a202c;--panel:#232b3b;--ink:#e8e6e1;--dim:#9aa3b2;
+      --brick:#c4945a;--key:#e8c478;--line:#33405a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.65 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:32px 22px 64px}
+a{color:var(--key);text-decoration:none} a:hover{text-decoration:underline}
+h1{font-size:1.7rem;color:var(--key);letter-spacing:-.01em;line-height:1.3}
+h2{font-size:1.25rem;color:var(--brick);margin-top:2em}
+h3{font-size:1.05rem;color:var(--ink)}
+strong{color:var(--ink)}
+p,li{color:var(--dim)}
+code{background:var(--panel);border:1px solid var(--line);border-radius:4px;
+  padding:.08em .35em;font-size:.9em;color:var(--key)}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  padding:14px 16px;overflow-x:auto}
+pre code{background:none;border:none;padding:0;color:var(--ink)}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.92em}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left}
+th{background:var(--panel);color:var(--key)}
+td{color:var(--dim)} td strong{color:var(--ink)}
+hr{border:none;border-top:1px solid var(--line);margin:2em 0}
+.topbar{display:flex;align-items:center;gap:12px;margin-bottom:26px;
+  padding-bottom:18px;border-bottom:1px solid var(--line)}
+.topbar img{width:40px;height:40px;border-radius:9px}
+.topbar .t{font-weight:700;color:var(--ink)}
+.topbar .s{color:var(--dim);font-size:.85rem}
+.topbar a.home{margin-left:auto;font-size:.9rem}
+blockquote{border-left:3px solid var(--brick);margin:1em 0;
+  padding:.2em 1em;color:var(--dim)}
+</style></head><body><div class="wrap">
+<div class="topbar">
+  <img src="../assets/icon.png" alt="VernaStruct">
+  <div><div class="t">VernaStruct</div>
+  <div class="s">Verification Manual</div></div>
+  <a class="home" href="index.html">Manual index</a>
+  <a class="home" href="../index.html">vernastruct.com</a>
+</div>
+<h1>VC-29 — Eurocode Joist: Permanent Load Alone Governs</h1>
+<p><strong>Module:</strong> <code>vernastruct.codes.ec5.check_round_timber_beam_ec5</code>,
+<code>vernastruct.modules.roofs.service.RoofDesignService._design_secondary_ec5</code>
+<strong>Code basis:</strong> EN 1990 §6.4.3.2 eq. 6.10 (with G only: 1.35G), EN 1995-1-1
+§3.1.3(2) (k_mod of the shortest action in the combination; Table 3.1:
+permanent 0.60, medium-term 0.80 in service class 2), §6.1.7 (k_cr 0.67).
+Clause numbers are from memory: confirm against the printed codes.
+<strong>Status:</strong> ✅ PASS — software matches hand calculation to 5 significant figures.
+Hand calculation by an independent review (Claude Fable, 2026-12-21).
+<strong>New in v7.7.0:</strong> before, only 1.35G + 1.5Q at k_mod medium was checked.</p>
+<hr>
+<h2>1. Problem statement</h2>
+<p>Athel Ø200, span 3.10 m, spacing 0.40 m, deck dead 0.60 t/m², live 0.05 t/m²,
+joist weight counted, service class 2, CF = 1.35 (derived characteristic
+values: f_m,k 14.7, f_v,k 1.89 MPa), γ_M = 1.3, k_h = 1.0, limits L/360, L/240.</p>
+<h2>2. Hand calculation (g = 9.80665)</h2>
+<pre><code>A = 0.0314159 m²   W = 7.85398e-4 m³   I = 7.85398e-5 m⁴
+w_G = (0.60·0.40 + 0.021991)·9.80665 = 2.56926 kN/m      w_Q = 0.19613 kN/m
+w_d = 1.35·2.56926 + 1.5·0.19613 = 3.46850 + 0.29420 = 3.76269 kN/m
+M_d = 4.51994 kN·m   σ_d = 5.75496 MPa   τ_d = 0.36944 MPa
+f_m,k/CF = 10.8889   f_v,k/CF = 1.4000
+case 1 (k_mod 0.8):  f_m,d = 6.70085 → 0.85884     f_v,d = 0.86154 → 0.42882
+share = 3.46850 / 3.76269 = 0.92181 &gt; 0.6/0.8 = 0.75
+case 2 (k_mod 0.6):  σ_G = 5.30499 / 5.02564 → 1.05558     τ_G = 0.34055 / 0.64615 → 0.52705
+w_inst 5.64535 mm (0.65559)    w_fin 10.16162 mm (0.78671)   (unchanged)
+</code></pre>
+<h2>3. Results</h2>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Expected</th>
+<th>Software</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bending</td>
+<td><strong>1.0556 FAIL</strong> (permanent alone); G + Q 0.85884</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Shear</td>
+<td>0.52705 (permanent alone); G + Q 0.42882</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Deflection</td>
+<td>0.65559 / 0.78671</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Through the roof service</td>
+<td>v7.6.0 picks Ø200; v7.7.0 picks <strong>Ø220</strong> (bending 0.80706, permanent alone)</td>
+<td>✅</td>
+</tr>
+</tbody>
+</table>
+<p>The permanent load alone governs when 1.35G is more than 75 % of the design
+load (dead more than about 3.3 times live). The default Eurocode roof (63 %)
+does not change.</p>
+<h2>4. Regression test</h2>
+<p><code>tests/test_verification_cases.py::test_vc29_eurocode_joist_permanent_load_alone</code>.</p>
+<hr><p style="font-size:.85rem">Every case in this manual is pinned as an
+automated regression test that runs on every build — no future change can
+silently break a verified result. © 2026 Hesham Salama.</p>
+</div></body></html>

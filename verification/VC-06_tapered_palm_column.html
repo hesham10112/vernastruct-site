@@ -49,6 +49,11 @@ and §3.7.2 (tapered round columns — representative diameter rule valid for al
 support conditions, plus the pure-compression check on the minimum section).
 <strong>Status:</strong> ✅ PASS — software matches hand calculation exactly <em>after fixing a
 defect this case uncovered (see §5)</em>.</p>
+<p><strong>Re-issued for v7.7.0 (§6):</strong> the timber column now applies the load
+duration factor C_D (default 0.9, permanent load) to F_c* and F_b'. The
+numbers in §2–§3 are the v7.6 values, which the program still gives for
+dead 4.0 t + live 2.0 t at C_D = 1.0 (part B of the test). With the default
+C_D = 0.9 the governing ratio is 0.49565 (still passes).</p>
 <hr>
 <h2>1. Problem statement</h2>
 <p>A tapered date-palm trunk column — the signature vernacular column of
@@ -200,7 +205,7 @@ result = ColumnDesignService().design(ColumnInput(
     material_id=&quot;date_palm_traditional&quot;, end_condition=&quot;pinned-pinned&quot;,
     axial_load_ton=6.0,
 ))
-assert result.ok
+assert result.ok   # v7.7.0, C_D 0.9: small end governs at 0.49565 (§6)
 </code></pre>
 <p>Pinned as
 <a href="../tests/test_verification_cases.py"><code>tests/test_verification_cases.py::test_vc06_tapered_palm_column</code></a>.</p>
@@ -213,6 +218,63 @@ correct CP is 0.9607, so the shortcut overstated axial capacity by ~4%
 not catch it. Fixed 2026-07-09: the formula now always applies.</p>
 <p>Verification-library score: 6 cases → 4 computational/reporting defects found
 and fixed (VC-03, VC-04, VC-05, VC-06).</p>
+<h2>6. Re-issue for v7.7.0: load duration factor on the column</h2>
+<p>NDS 2018 §3.7.1: F_c* carries every adjustment factor except C_P, so it
+carries C_D (Table 2.3.2: 0.9 for permanent load). Before v7.7.0 the column
+used no C_D, as if C_D = 1.0. C_D does not apply to E, so F_cE is unchanged.</p>
+<pre><code>F_c* = 0.7 × 6.0 × 0.9 = 3.780 MPa      F_cE = 23.7467 MPa (unchanged)
+r    = 23.7467 / 3.780 = 6.28219
+C_P  = (1 + r)/1.6 − √(((1 + r)/1.6)² − r/0.8) = 0.964975
+F_c' = 3.780 × 0.964975 = 3.64761 MPa
+capacity = 3.64761e3 × π × 0.23333²/4 / 9.81 = 15.8995 t
+axial     = 6.0 / 15.8995 = 0.37737
+small end = 1.87357 / 3.780 = 0.49565   ← governs (passes)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>v7.6 (no C_D)</th>
+<th>v7.7.0 (C_D 0.9)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F_c*</td>
+<td>4.200 MPa</td>
+<td>3.780 MPa</td>
+</tr>
+<tr>
+<td>C_P</td>
+<td>0.960672</td>
+<td>0.964975</td>
+</tr>
+<tr>
+<td>F_c'</td>
+<td>4.03482 MPa</td>
+<td>3.64761 MPa</td>
+</tr>
+<tr>
+<td>Capacity</td>
+<td>17.5873 t</td>
+<td>15.8995 t</td>
+</tr>
+<tr>
+<td>Axial ratio</td>
+<td>0.34116</td>
+<td>0.37737</td>
+</tr>
+<tr>
+<td>Small-end ratio (governs)</td>
+<td>0.44609</td>
+<td>0.49565</td>
+</tr>
+</tbody>
+</table>
+<p>Part B pins the old numbers through the new rule: dead 4.0 t + live 2.0 t
+at C_D = 1.0 gives 0.34116 and 0.44609 (dead + live governs; the dead load
+alone at 0.9 gives 0.25158 and 0.33044). Clause numbers are from memory:
+confirm against the printed NDS before publishing.</p>
 <hr><p style="font-size:.85rem">Every case in this manual is pinned as an
 automated regression test that runs on every build — no future change can
 silently break a verified result. © 2026 Hesham Salama.</p>

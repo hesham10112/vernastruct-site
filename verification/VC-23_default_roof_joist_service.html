@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VC-23 — Default Roof Joist Through the Service (Creep on the Sustained Load) — VernaStruct Verification Manual</title>
+<link rel="icon" type="image/png" href="../assets/icon.png">
+<style>
+:root{--bg:#1a202c;--panel:#232b3b;--ink:#e8e6e1;--dim:#9aa3b2;
+      --brick:#c4945a;--key:#e8c478;--line:#33405a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.65 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:32px 22px 64px}
+a{color:var(--key);text-decoration:none} a:hover{text-decoration:underline}
+h1{font-size:1.7rem;color:var(--key);letter-spacing:-.01em;line-height:1.3}
+h2{font-size:1.25rem;color:var(--brick);margin-top:2em}
+h3{font-size:1.05rem;color:var(--ink)}
+strong{color:var(--ink)}
+p,li{color:var(--dim)}
+code{background:var(--panel);border:1px solid var(--line);border-radius:4px;
+  padding:.08em .35em;font-size:.9em;color:var(--key)}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  padding:14px 16px;overflow-x:auto}
+pre code{background:none;border:none;padding:0;color:var(--ink)}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.92em}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left}
+th{background:var(--panel);color:var(--key)}
+td{color:var(--dim)} td strong{color:var(--ink)}
+hr{border:none;border-top:1px solid var(--line);margin:2em 0}
+.topbar{display:flex;align-items:center;gap:12px;margin-bottom:26px;
+  padding-bottom:18px;border-bottom:1px solid var(--line)}
+.topbar img{width:40px;height:40px;border-radius:9px}
+.topbar .t{font-weight:700;color:var(--ink)}
+.topbar .s{color:var(--dim);font-size:.85rem}
+.topbar a.home{margin-left:auto;font-size:.9rem}
+blockquote{border-left:3px solid var(--brick);margin:1em 0;
+  padding:.2em 1em;color:var(--dim)}
+</style></head><body><div class="wrap">
+<div class="topbar">
+  <img src="../assets/icon.png" alt="VernaStruct">
+  <div><div class="t">VernaStruct</div>
+  <div class="s">Verification Manual</div></div>
+  <a class="home" href="index.html">Manual index</a>
+  <a class="home" href="../index.html">vernastruct.com</a>
+</div>
+<h1>VC-23 — Default Roof Joist Through the Service (Creep on the Sustained Load)</h1>
+<p><strong>Module:</strong> <code>vernastruct.modules.roofs.service.RoofDesignService</code> (secondary joists)
+<strong>Code basis:</strong> NDS 2018 §3.5.2 (long-term deflection), ASD on service loads.
+<strong>Status:</strong> ✅ PASS — software matches hand calculation to 4 significant figures.
+<strong>Changed in v7.4 (2026-12-21):</strong> the default roof joist went from utilization 0.8884
+(long-term deflection 13.51 mm, creep on the whole load) to <strong>0.7367</strong> (11.20 mm, creep on
+the build-up and joist weight only). Live load is taken as short-term; the result says so.
+Hand calculation by an independent review (Claude Fable, 2026-12-21).</p>
+<hr>
+<h2>1. Problem statement</h2>
+<p><code>RoofDesignService().design(RoofInput())</code>: span 3.65 m, spacing 0.40 m, athel (E 7.5 GPa,
+ρ 700 kg/m³), traditional build-up D = 0.2340 t/m² (VC-18), live load 0.150 t/m², joist
+self-weight included, k_creep 2.0. The service selects d = 200 mm.</p>
+<h2>2. Hand calculation</h2>
+<pre><code>self-weight      = (π·0.2²/4) · 700 / 1000 / 0.40 = 0.05498 t/m²
+q                = 0.2340 + 0.150 + 0.05498 = 0.4390 t/m²
+w                = 0.4390 · 0.40 = 0.1756 t/m
+w_sustained      = (0.2340 + 0.05498) · 0.40 = 0.1156 t/m   → fraction 0.6583
+δ                = 5 · (0.17559 · 9806.65) · 3.65⁴ / (384 · 7.5e9 · 7.8540e-5) = 6.756 mm
+                   limit 3650/360 = 10.14 mm (0.6663)
+δ_LT             = 6.7559 · (1 + 1 · 0.6583) = 11.20 mm
+limit_LT         = 3650/240 = 15.21 mm → ratio 0.7367
+bending          = 3.651 / 6.30 = 0.5795;  shear 0.1334 / 0.81 = 0.1647
+governing        = long-term deflection, 0.7367
+</code></pre>
+<p>Selection: d = 180 mm gives δ_LT = 16.59 mm &gt; 15.21 mm, so 200 mm is still the smallest that passes.</p>
+<h2>3. Results comparison</h2>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Hand</th>
+<th>Software</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>selected d</td>
+<td>200 mm</td>
+<td>200 mm</td>
+</tr>
+<tr>
+<td>w</td>
+<td>0.1756 t/m</td>
+<td>0.17559 t/m</td>
+</tr>
+<tr>
+<td>sustained fraction</td>
+<td>0.6583</td>
+<td>0.65830</td>
+</tr>
+<tr>
+<td>δ short-term</td>
+<td>6.756 mm</td>
+<td>6.756 mm</td>
+</tr>
+<tr>
+<td>δ long-term</td>
+<td>11.20 mm</td>
+<td>11.203 mm</td>
+</tr>
+<tr>
+<td>limit long-term</td>
+<td>15.21 mm</td>
+<td>15.208 mm</td>
+</tr>
+<tr>
+<td>governing utilization</td>
+<td>0.7367</td>
+<td>0.7367</td>
+</tr>
+</tbody>
+</table>
+<h2>4. Reproducing this check</h2>
+<p><code>tests/test_verification_cases.py::test_vc23_default_roof_joist_through_the_service</code></p>
+<hr><p style="font-size:.85rem">Every case in this manual is pinned as an
+automated regression test that runs on every build — no future change can
+silently break a verified result. © 2026 Hesham Salama.</p>
+</div></body></html>

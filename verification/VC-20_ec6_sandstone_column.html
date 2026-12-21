@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VC-20 — EN 1996-1-1 §6.1.2 vertical resistance of a sandstone masonry column — VernaStruct Verification Manual</title>
+<link rel="icon" type="image/png" href="../assets/icon.png">
+<style>
+:root{--bg:#1a202c;--panel:#232b3b;--ink:#e8e6e1;--dim:#9aa3b2;
+      --brick:#c4945a;--key:#e8c478;--line:#33405a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.65 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:32px 22px 64px}
+a{color:var(--key);text-decoration:none} a:hover{text-decoration:underline}
+h1{font-size:1.7rem;color:var(--key);letter-spacing:-.01em;line-height:1.3}
+h2{font-size:1.25rem;color:var(--brick);margin-top:2em}
+h3{font-size:1.05rem;color:var(--ink)}
+strong{color:var(--ink)}
+p,li{color:var(--dim)}
+code{background:var(--panel);border:1px solid var(--line);border-radius:4px;
+  padding:.08em .35em;font-size:.9em;color:var(--key)}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  padding:14px 16px;overflow-x:auto}
+pre code{background:none;border:none;padding:0;color:var(--ink)}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.92em}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left}
+th{background:var(--panel);color:var(--key)}
+td{color:var(--dim)} td strong{color:var(--ink)}
+hr{border:none;border-top:1px solid var(--line);margin:2em 0}
+.topbar{display:flex;align-items:center;gap:12px;margin-bottom:26px;
+  padding-bottom:18px;border-bottom:1px solid var(--line)}
+.topbar img{width:40px;height:40px;border-radius:9px}
+.topbar .t{font-weight:700;color:var(--ink)}
+.topbar .s{color:var(--dim);font-size:.85rem}
+.topbar a.home{margin-left:auto;font-size:.9rem}
+blockquote{border-left:3px solid var(--brick);margin:1em 0;
+  padding:.2em 1em;color:var(--dim)}
+</style></head><body><div class="wrap">
+<div class="topbar">
+  <img src="../assets/icon.png" alt="VernaStruct">
+  <div><div class="t">VernaStruct</div>
+  <div class="s">Verification Manual</div></div>
+  <a class="home" href="index.html">Manual index</a>
+  <a class="home" href="../index.html">vernastruct.com</a>
+</div>
+<h1>VC-20 — EN 1996-1-1 §6.1.2 vertical resistance of a sandstone masonry column</h1>
+<p><strong>Function under test:</strong> <code>vernastruct.codes.ec6.check_masonry_column_ec6</code>
+<strong>Code basis:</strong> EN 1996-1-1 (EC6) §5.5.1, §6.1.2.1, §6.1.2.2, Annex G
+<strong>Added:</strong> 2026-09-09, with <code>docs/SANDSTONE_COLUMNS_ADDENDUM.md</code></p>
+<p>The wall path (VC-11) resolves a resistance per metre of wall. A column is a
+discrete section, slender about two axes, and below 0.1 m² it attracts the
+§6.1.2.1(3) small-element reduction. This case pins all three.</p>
+<hr>
+<h2>Case A — 0.60 × 0.60 m sandstone column, 3.00 m high</h2>
+<h3>Inputs</h3>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Symbol</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Section</td>
+<td>b × d</td>
+<td>0.60 × 0.60 m</td>
+</tr>
+<tr>
+<td>Clear height</td>
+<td>h</td>
+<td>3.00 m</td>
+</tr>
+<tr>
+<td>Effective-height factor</td>
+<td>ρ_n</td>
+<td><strong>1.00</strong> (timber floor/roof restraint, §5.5.1.2(11)(ii))</td>
+</tr>
+<tr>
+<td>Characteristic strength</td>
+<td>f_k</td>
+<td>3.00 MPa</td>
+</tr>
+<tr>
+<td>Elastic modulus</td>
+<td>E</td>
+<td>1400 MPa</td>
+</tr>
+<tr>
+<td>Load eccentricity</td>
+<td>e_load</td>
+<td>0 mm</td>
+</tr>
+<tr>
+<td>Permanent action</td>
+<td>N_Gk</td>
+<td>120 kN</td>
+</tr>
+<tr>
+<td>Variable action</td>
+<td>N_Qk</td>
+<td>40 kN</td>
+</tr>
+<tr>
+<td>Partial factors</td>
+<td>γ_G, γ_Q</td>
+<td>1.35, 1.50</td>
+</tr>
+<tr>
+<td>Material factor</td>
+<td>γ_M</td>
+<td>2.20 (Table 2.3, Cat. B units, class 2)</td>
+</tr>
+<tr>
+<td>Confidence factor</td>
+<td>CF</td>
+<td>1.00</td>
+</tr>
+</tbody>
+</table>
+<p>f_k and E are <code>sandstone_masonry_regular</code> (Circolare 2019 Table C8.5.I,
+regular soft stone masonry: f_c 2.0–3.2 MPa, E 1,200–1,620 MPa).</p>
+<h3>Hand calculation</h3>
+<pre><code>A      = 0.60 × 0.60                       = 0.36 m²   (≥ 0.1 m², §6.1.2.1(3) not triggered)
+h_ef   = 1.00 × 3.00                       = 3.00 m
+λ      = h_ef / t = 3.00 / 0.60            = 5.00      (≤ 27, §5.5.1.4 satisfied)
+
+e_init = h_ef / 450 = 3000 / 450           = 6.667 mm  (§5.5.1.1)
+e_min  = 0.05 t = 0.05 × 600               = 30.0 mm   (§6.1.2.2(2))
+e_mk   = max(0 + 5.0, 30.0)                = 30.0 mm
+
+A1     = 1 − 2 e_mk / t = 1 − 2(30)/600    = 0.900
+λ_t    = λ √(f_k/E) = 5.00 √(3.0/1400)     = 0.231455
+denom  = 0.73 − 1.17 e_mk/t
+       = 0.73 − 1.17(30/600)               = 0.671500
+u      = (λ_t − 0.063)/denom
+       = (0.231455 − 0.063)/0.671500       = 0.250864
+Φ_m    = A1 · exp(−u²/2)
+       = 0.900 × exp(−0.250864²/2)
+       = 0.900 × 0.968912                  = 0.872121
+
+Section is square, so both axes give the same Φ; governing Φ = 0.887877.
+
+f_d    = f_k / (γ_M · CF) = 3.00 / 2.20    = 1.363636 MPa
+N_Ed   = 1.35(120) + 1.50(40) = 162 + 60   = 222.0 kN
+N_Rd   = Φ · A · f_d
+       = 0.872121 × 0.36 × 1.363636 × 1000 = 428.132 kN
+util   = 222.0 / 428.132                   = 0.51853
+</code></pre>
+<h3>Expected</h3>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>0.36 m²</td>
+</tr>
+<tr>
+<td>h_ef</td>
+<td>3.00 m</td>
+</tr>
+<tr>
+<td>λ</td>
+<td>5.00</td>
+</tr>
+<tr>
+<td>Φ</td>
+<td>0.872121</td>
+</tr>
+<tr>
+<td>small-element factor</td>
+<td>1.000</td>
+</tr>
+<tr>
+<td>f_d</td>
+<td>1.363636 MPa</td>
+</tr>
+<tr>
+<td>N_Ed</td>
+<td>222.0 kN</td>
+</tr>
+<tr>
+<td><strong>N_Rd</strong></td>
+<td><strong>428.132 kN</strong></td>
+</tr>
+<tr>
+<td>utilisation</td>
+<td>0.51853 → PASS</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2>Case B — small section, §6.1.2.1(3) active</h2>
+<p>Same material and height, section reduced to <strong>0.30 × 0.30 m</strong>:</p>
+<pre><code>A      = 0.30 × 0.30                       = 0.09 m²   (&lt; 0.1 m² → reduction applies)
+factor = 0.7 + 3A = 0.7 + 3(0.09)          = 0.970
+f_d    = 0.970 × 3.00 / 2.20               = 1.322727 MPa
+</code></pre>
+<p>This is the check most easily missed: a 0.30 m column is penalised where a
+0.60 m one is not, and omitting it overstates small columns by 3%.</p>
+<hr>
+<h2>Correction, 2026-09-11 — ρ_n was wrong</h2>
+<p>This case originally used ρ_n = 0.75 and published N_Rd = 435.867 kN. That is
+valid only where the member is restrained by <strong>reinforced concrete</strong> floors or
+roofs. EN 1996-1-1 §5.5.1.2(11)(ii) gives <strong>ρ_n = 1.0 for timber</strong> floors and
+roofs, and AlUla Old Town roofs are timber (athel joists on a main beam). The
+0.75 value was therefore unconservative for this building stock. Caught in
+independent review; the arithmetic above is the corrected case.</p>
+<h2>Notes and limitations</h2>
+<ol>
+<li><strong>Vertical resistance only</strong>, matching the wall scope. In-plane shear,
+   out-of-plane bending and biaxial bending are not covered.</li>
+<li><strong>Creep eccentricity e_k = 0</strong>, acceptable for λ ≤ 15 per §6.1.2.2(4). The
+   function warns above that.</li>
+<li><strong>SBC 902-2024 has not been checked</strong> for a clause governing historic stone
+   columns. If one exists it caps this result. The function emits this warning
+   on every call.</li>
+<li><strong>The f_k used here is a masonry (composite) value, not intact stone.</strong>
+   AlUla parent rock is ~60 MPa UCS; the masonry built from it is 1.2–3.2 MPa
+   depending on condition. Using the rock strength here would overstate
+   capacity by roughly 20×. See the addendum §2 and §6b.</li>
+</ol>
+<hr><p style="font-size:.85rem">Every case in this manual is pinned as an
+automated regression test that runs on every build — no future change can
+silently break a verified result. © 2026 Hesham Salama.</p>
+</div></body></html>

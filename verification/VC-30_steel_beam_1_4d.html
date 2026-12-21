@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VC-30 — Steel Main Beam Under a Heavy Wall: 1.4D Governs — VernaStruct Verification Manual</title>
+<link rel="icon" type="image/png" href="../assets/icon.png">
+<style>
+:root{--bg:#1a202c;--panel:#232b3b;--ink:#e8e6e1;--dim:#9aa3b2;
+      --brick:#c4945a;--key:#e8c478;--line:#33405a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.65 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:32px 22px 64px}
+a{color:var(--key);text-decoration:none} a:hover{text-decoration:underline}
+h1{font-size:1.7rem;color:var(--key);letter-spacing:-.01em;line-height:1.3}
+h2{font-size:1.25rem;color:var(--brick);margin-top:2em}
+h3{font-size:1.05rem;color:var(--ink)}
+strong{color:var(--ink)}
+p,li{color:var(--dim)}
+code{background:var(--panel);border:1px solid var(--line);border-radius:4px;
+  padding:.08em .35em;font-size:.9em;color:var(--key)}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  padding:14px 16px;overflow-x:auto}
+pre code{background:none;border:none;padding:0;color:var(--ink)}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.92em}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left}
+th{background:var(--panel);color:var(--key)}
+td{color:var(--dim)} td strong{color:var(--ink)}
+hr{border:none;border-top:1px solid var(--line);margin:2em 0}
+.topbar{display:flex;align-items:center;gap:12px;margin-bottom:26px;
+  padding-bottom:18px;border-bottom:1px solid var(--line)}
+.topbar img{width:40px;height:40px;border-radius:9px}
+.topbar .t{font-weight:700;color:var(--ink)}
+.topbar .s{color:var(--dim);font-size:.85rem}
+.topbar a.home{margin-left:auto;font-size:.9rem}
+blockquote{border-left:3px solid var(--brick);margin:1em 0;
+  padding:.2em 1em;color:var(--dim)}
+</style></head><body><div class="wrap">
+<div class="topbar">
+  <img src="../assets/icon.png" alt="VernaStruct">
+  <div><div class="t">VernaStruct</div>
+  <div class="s">Verification Manual</div></div>
+  <a class="home" href="index.html">Manual index</a>
+  <a class="home" href="../index.html">vernastruct.com</a>
+</div>
+<h1>VC-30 — Steel Main Beam Under a Heavy Wall: 1.4D Governs</h1>
+<p><strong>Module:</strong> <code>vernastruct.analysis.steel.check_steel_beam_lrfd</code> through
+<code>vernastruct.modules.roofs.service.RoofDesignService._design_main</code>
+<strong>Code basis:</strong> ASCE 7-16 §2.3.1 (combination 1: 1.4D; 2: 1.2D + 1.6L),
+AISC 360-16 §B2 (required strength from the governing combination), §F2, §G2
+as before. Clause numbers are from memory: confirm before publishing.
+<strong>Status:</strong> ✅ PASS — software matches hand calculation to 5 significant figures.
+Hand calculation by an independent review (Claude Fable, 2026-12-21).
+<strong>New in v7.7.0:</strong> before, only 1.2D + 1.6L was checked. The program's
+1.2D + 1.6L basis is unchanged; moving it to SBC 301's 1.4D + 1.7L is a
+separate decision for the owner.</p>
+<hr>
+<h2>1. Problem statement</h2>
+<p>HEA200 (W_x 388.6 cm³, I_x 3692 cm⁴, A_w 29.59 cm², 42.3 kg/m), S235, span
+2.50 m, tributary 2.00 m, deck dead 0.30 t/m², live 0.10 t/m², wall on the
+beam 7.2 t/m dead, braced, L/360.</p>
+<h2>2. Hand calculation (g = 9.80665)</h2>
+<pre><code>w_D = 0.30·2.0 + 7.2 + 0.0423 = 7.8423 t/m     w_L = 0.2000 t/m     w_D/w_L = 39.2 &gt; 8
+1.2D + 1.6L:  w_u = 9.73076 t/m   M_u = 74.5517 kN·m   V_u = 119.283 kN
+1.4D:         w_u = 10.97922 t/m  M_u = 84.1167 kN·m   V_u = 134.587 kN
+φM_n = 0.9·235·388.6e-6·1e3 = 82.1889 kN·m       φV_n = 375.497 kN
+δ = 5.4326 mm, limit 6.9444 mm
+</code></pre>
+<h2>3. Results</h2>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>1.2D + 1.6L</th>
+<th>1.4D (governs)</th>
+<th>Software</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bending</td>
+<td>0.90708</td>
+<td><strong>1.0235</strong></td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Shear</td>
+<td>0.31767</td>
+<td>0.35842</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Deflection</td>
+<td>0.78230</td>
+<td>0.78230</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Verdict</td>
+<td>v7.6.0: PASS 0.90708</td>
+<td>v7.7.0: <strong>FAIL 1.0235</strong></td>
+<td>✅</td>
+</tr>
+</tbody>
+</table>
+<p>Side check: with 1.0 t/m of the wall moved from dead to live
+(w_D/w_L = 5.70 &lt; 8), 1.2D + 1.6L governs again.</p>
+<p>The Eurocode steel path (EN 1993, EN 1990 eq. 6.10: 1.35G + 1.5Q) needs no
+such case: steel has no duration factor and 1.35G + 1.5Q is never below 1.35G.</p>
+<h2>4. Regression test</h2>
+<p><code>tests/test_verification_cases.py::test_vc30_steel_beam_under_a_heavy_wall_1_4d_governs</code>.</p>
+<hr><p style="font-size:.85rem">Every case in this manual is pinned as an
+automated regression test that runs on every build — no future change can
+silently break a verified result. © 2026 Hesham Salama.</p>
+</div></body></html>

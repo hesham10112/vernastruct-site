@@ -45,7 +45,7 @@ blockquote{border-left:3px solid var(--brick);margin:1em 0;
 <h1>VC-01 — Round Timber Joist: Bending, Shear, Deflection</h1>
 <p><strong>Module:</strong> <code>vernastruct.analysis.timber.check_round_timber_beam</code>
 <strong>Code basis:</strong> NDS (National Design Specification for Wood Construction), allowable-stress format, as implemented for heritage athel-timber roof joists.
-<strong>Status:</strong> ✅ PASS — software matches hand calculation exactly.</p>
+<strong>Status:</strong> ✅ PASS — software matches hand calculation exactly (shear allowable corrected 2026-12-19, see §2).</p>
 <hr>
 <h2>1. Problem statement</h2>
 <p>A simply-supported round athel-timber joist spans between two masonry walls in a
@@ -145,7 +145,7 @@ V = w L / 2  = 0.58840 × 2.50 / 2  = 0.73550 kN     = 0.075000 t
 </code></pre>
 <p><strong>Allowable stresses:</strong></p>
 <pre><code>f_b,adj = f_b × C_D × C_M × C_F = 7.0 × 0.9 × 1.0 × 1.0 = 6.30 MPa
-f_v,adj = f_v × C_M             = 0.9 × 1.0             = 0.90 MPa
+f_v,adj = f_v × C_D × C_M       = 0.9 × 0.9 × 1.0       = 0.81 MPa
 </code></pre>
 <p><strong>Deflection:</strong></p>
 <pre><code>δ_SLS = 5 w L⁴ / (384 E I)
@@ -157,6 +157,11 @@ limit_SLS = L / 360 = 2500 mm / 360 = 6.9444 mm
 δ_long-term = δ_SLS × k_cr = 1.6057 × 2.0 = 3.2115 mm
 limit_long-term = L / 240 = 2500 / 240 = 10.4167 mm
 </code></pre>
+<p><strong>Correction (2026-12-19):</strong> the shear allowable now includes the load-duration
+factor, F_v' = F_v × C_D × C_M (NDS 2018 Table 4.3.1 / Table 6.3.1, §2.3.2). The
+earlier version of this page and of the engine used F_v × C_M only, giving
+0.90 MPa instead of 0.81 MPa. Shear utilization changes from 0.062 to 0.069;
+the check still passes and bending still governs.</p>
 <h2>3. Results comparison</h2>
 <table>
 <thead>
@@ -195,7 +200,7 @@ limit_long-term = L / 240 = 2500 / 240 = 10.4167 mm
 <td>0.0555 MPa</td>
 <td>0.0555 MPa</td>
 <td>✅ exact</td>
-<td>τ ≤ 0.90 → <strong>PASS</strong></td>
+<td>τ ≤ 0.81 → <strong>PASS</strong> (util 0.069)</td>
 </tr>
 <tr>
 <td>SLS deflection</td>
