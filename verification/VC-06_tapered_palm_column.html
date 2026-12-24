@@ -204,7 +204,7 @@ result = ColumnDesignService().design(ColumnInput(
 assert result.ok   # C_D 0.9: small end governs at 0.49565
 </code></pre>
 <p>Pinned as
-<a href="../tests/test_verification_cases.py"><code>tests/test_verification_cases.py::test_vc06_tapered_palm_column</code></a>.</p>
+<code>tests/test_verification_cases.py::test_vc06_tapered_palm_column</code>.</p>
 <h2>5. Defects found and fixed</h2>
 <p><strong>2026-07-09.</strong> CP was set to 1.0 whenever FcE ≥ Fc*. The NDS §3.7.1.5
 formula applies at all slenderness values. The formula now always applies.</p>
