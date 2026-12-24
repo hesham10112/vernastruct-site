@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VC-31 — Bundled Timber Main Beam: Long-Term Deflection, Load Duration and Seat — VernaStruct Verification Manual</title>
+<link rel="icon" type="image/png" href="../assets/icon.png">
+<style>
+:root{--bg:#1a202c;--panel:#232b3b;--ink:#e8e6e1;--dim:#9aa3b2;
+      --brick:#c4945a;--key:#e8c478;--line:#33405a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.65 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:32px 22px 64px}
+a{color:var(--key);text-decoration:none} a:hover{text-decoration:underline}
+h1{font-size:1.7rem;color:var(--key);letter-spacing:-.01em;line-height:1.3}
+h2{font-size:1.25rem;color:var(--brick);margin-top:2em}
+h3{font-size:1.05rem;color:var(--ink)}
+strong{color:var(--ink)}
+p,li{color:var(--dim)}
+code{background:var(--panel);border:1px solid var(--line);border-radius:4px;
+  padding:.08em .35em;font-size:.9em;color:var(--key)}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  padding:14px 16px;overflow-x:auto}
+pre code{background:none;border:none;padding:0;color:var(--ink)}
+table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.92em}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left}
+th{background:var(--panel);color:var(--key)}
+td{color:var(--dim)} td strong{color:var(--ink)}
+hr{border:none;border-top:1px solid var(--line);margin:2em 0}
+.topbar{display:flex;align-items:center;gap:12px;margin-bottom:26px;
+  padding-bottom:18px;border-bottom:1px solid var(--line)}
+.topbar img{width:40px;height:40px;border-radius:9px}
+.topbar .t{font-weight:700;color:var(--ink)}
+.topbar .s{color:var(--dim);font-size:.85rem}
+.topbar a.home{margin-left:auto;font-size:.9rem}
+blockquote{border-left:3px solid var(--brick);margin:1em 0;
+  padding:.2em 1em;color:var(--dim)}
+</style></head><body><div class="wrap">
+<div class="topbar">
+  <img src="../assets/icon.png" alt="VernaStruct">
+  <div><div class="t">VernaStruct</div>
+  <div class="s">Verification Manual</div></div>
+  <a class="home" href="index.html">Manual index</a>
+  <a class="home" href="../index.html">vernastruct.com</a>
+</div>
+<h1>VC-31 — Bundled Timber Main Beam: Long-Term Deflection, Load Duration and Seat</h1>
+<p><strong>Module:</strong> <code>vernastruct.analysis.timber.check_bundled_timber_main_beam</code>
+<strong>Code basis:</strong> NDS 2018 §3.5.2 Eq. 3.5-1 (creep), §2.3.2 and Appendix B (the
+dead load alone at C_D = 0.9), §3.10.2 (bearing across the grain).
+<strong>Status:</strong> ✅ PASS — software matches hand calculation.
+<strong>Defect found and fixed (2026-12-22):</strong> the main beam was checked for
+immediate deflection only. The joists already had the long-term check.</p>
+<h2>1. Problem statement</h2>
+<p>Two athel trunks Ø220 mm side by side, span 3.2 m, tributary width 1.8 m,
+D = 0.36 t/m², L = 0.10 t/m². Library values: E 7.5 GPa, ρ 700 kg/m³,
+F_b 7.0 MPa, F_v 0.9 MPa, F_c⊥ 2.5 MPa. C_D 0.9, k_cr 2.0. Limits L/360 and L/240.</p>
+<h2>2. Hand calculation</h2>
+<pre><code>sw = 2 × π/4 × 0.22² × 0.7            = 0.053219 t/m
+w  = (0.36 + 0.10) × 1.8 + sw         = 0.881219 t/m = 8.641802 kN/m
+δ  = 5 w L⁴ / (384 E 2I)              = 6.84055 mm      / 8.8889 = 0.76956
+permanent share = (0.36 × 1.8 + sw)/w = 0.795737
+δ_T = δ (1 + (2.0 − 1) × 0.795737)    = 12.28383 mm     / 13.3333 = 0.92129  ← governs
+σ  = w L²/8 / 2Z                      = 0.83980 of 6.300 MPa
+τ  = 4V / (3 × 2A)                    = 0.29937 of 0.810 MPa
+seat = (w L / 2) / F_c⊥               = 13826.9 N / 2.5 MPa = 55.31 cm² at each end
+</code></pre>
+<p><strong>C_D above 0.9.</strong> With C_D = 1.25 two cases are checked, each with its own
+C_D, and the larger ratio governs:</p>
+<pre><code>σ = w L²/8 / 2Z = (8.641802 × 3.2²/8) / (2 × π × 0.22³/32) = 11.06151 kN·m / 0.00209073 m³ = 5.29074 MPa
+dead + live:  F_b′ = 7.0 × 1.25 = 8.750 MPa     σ / F_b′              = 0.60466
+dead alone:   F_b′ = 7.0 × 0.90 = 6.300 MPa     0.795737 × σ / 6.300  = 0.66826  ← governs
+</code></pre>
+<p>Until 7.8.0 the program covered both with one lowered factor,
+C_D = min(1.25, 0.9/0.795737) = 1.131027, F_b′ = 7.917 MPa. The governing
+ratio is the same number (5.29074/7.917 = 0.66826); the two cases are now
+reported apart, as in <a href="VC-27_dead_load_alone_cd.html">VC-27</a>.</p>
+<p><a href="VC-26_main_beam_creep_wall_on_beam.html">VC-26</a> covers the same long-term check
+with a wall on the beam, where it fails. This page keeps the seat area and a
+beam that passes.</p>
+<h2>3. Comparison</h2>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Hand</th>
+<th>Software</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Deflection</td>
+<td>0.76956</td>
+<td>0.76956</td>
+</tr>
+<tr>
+<td>Long-term deflection</td>
+<td>0.92129</td>
+<td>0.92129</td>
+</tr>
+<tr>
+<td>Bending</td>
+<td>0.83980</td>
+<td>0.83980</td>
+</tr>
+<tr>
+<td>Seat at each end</td>
+<td>55.31 cm²</td>
+<td>55.31 cm²</td>
+</tr>
+<tr>
+<td>F_b′ at C_D = 1.25, dead + live</td>
+<td>8.750 MPa</td>
+<td>8.750 MPa</td>
+</tr>
+<tr>
+<td>Bending at C_D = 1.25, dead + live</td>
+<td>0.60466</td>
+<td>0.60466</td>
+</tr>
+<tr>
+<td>Bending at C_D = 1.25, dead alone at 0.9 (governs)</td>
+<td>0.66826</td>
+<td>0.66826</td>
+</tr>
+</tbody>
+</table>
+<p>Before the fix this beam reported 0.840. It now reports 0.921.</p>
+<p>Pinned as <code>tests/test_verification_cases.py::test_vc31_main_beam_long_term</code>.</p>
+<hr><p style="font-size:.85rem">Every case in this manual is pinned as an
+automated regression test that runs on every build — no future change can
+silently break a verified result. © 2026 Hesham Salama.</p>
+</div></body></html>

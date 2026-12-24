@@ -208,7 +208,7 @@ f_d    = 0.970 × 3.00 / 2.20               = 1.322727 MPa
 <p>This case originally used ρ_n = 0.75 and published N_Rd = 435.867 kN. That is
 valid only where the member is restrained by <strong>reinforced concrete</strong> floors or
 roofs. EN 1996-1-1 §5.5.1.2(11)(ii) gives <strong>ρ_n = 1.0 for timber</strong> floors and
-roofs, and AlUla Old Town roofs are timber (athel joists on a main beam). The
+roofs, and traditional roofs are timber (athel joists on a main beam). The
 0.75 value was therefore unconservative for this building stock. Caught in
 independent review; the arithmetic above is the corrected case.</p>
 <h2>Notes and limitations</h2>
@@ -221,9 +221,9 @@ independent review; the arithmetic above is the corrected case.</p>
    columns. If one exists it caps this result. The function emits this warning
    on every call.</li>
 <li><strong>The f_k used here is a masonry (composite) value, not intact stone.</strong>
-   AlUla parent rock is ~60 MPa UCS; the masonry built from it is 1.2–3.2 MPa
-   depending on condition. Using the rock strength here would overstate
-   capacity by roughly 20×. See the addendum §2 and §6b.</li>
+   Sandstone blocks can test at tens of MPa; masonry built of soft stone is
+   1.4–3.2 MPa (Circolare 2019 Table C8.5.I). Using the rock strength here would overstate
+   capacity by an order of magnitude.</li>
 </ol>
 <hr><p style="font-size:.85rem">Every case in this manual is pinned as an
 automated regression test that runs on every build — no future change can

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>VernaStruct: structural checks for vernacular buildings</title>
-<meta name="description" content="Code-referenced structural assessment and design for heritage buildings: adobe, traditional timber, stone masonry. NDS/SBC and Eurocode profiles, heritage damage factors, defensible PDF reports.">
+<meta name="description" content="Code-referenced structural assessment and design for heritage buildings: adobe, traditional timber, stone masonry. NDS/SBC and Eurocode profiles, drawing-based checks, a 3D model and calculation reports.">
 <link rel="icon" href="assets/icon.png">
 <link rel="preload" href="assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css">
@@ -20,8 +20,8 @@
         <a href="#modules">Elements</a><a href="#library">Heritage library</a><a href="#samples">Sample output</a><a href="#verification">Verification</a><a href="writing/index.html">Writing</a>
       </nav></div>
     <div><span class="tb-k">Made by</span><span class="tb-v">H. Salama</span></div>
-    <div><span class="tb-k">Checked against</span><span class="tb-v">29 verification cases</span></div>
-    <div><span class="tb-k">Rev</span><span class="tb-v">7.7.0</span></div>
+    <div><span class="tb-k">Checked against</span><span class="tb-v">31 verification cases</span></div>
+    <div><span class="tb-k">Rev</span><span class="tb-v">7.8.0</span></div>
   </header>
 
   <main id="main">
@@ -29,7 +29,7 @@
     <div class="ref pad-t"></div>
     <div class="calc pad-t pad-b">
       <h1 class="h1">Adobe, athel and stone, checked line by line.</h1>
-      <p class="lede mt-7">VernaStruct is a desktop calculation tool for engineers who assess traditional buildings. Every check cites its code clause, states its reductions, and exports as a report you can sign.</p>
+      <p class="lede mt-7">VernaStruct is a desktop calculation tool for engineers who assess traditional buildings. Draw the building, and every part is checked as you draw. The report shows each check, its ratio and the values behind it, for the engineer to review.</p>
       <div class="mt-8 flex flex-wrap gap-3">
         <a class="btn btn-ink" href="mailto:beta@vernastruct.com?subject=VernaStruct%20beta">Join the beta list</a>
         <a class="btn btn-line" href="verification/index.html">Read the Verification Manual</a>
@@ -95,7 +95,7 @@
           <span id="note-vc05">These are the inputs of case VC-05. <a href="verification/VC-05_timber_longterm_deflection.html">The manual shows the same numbers.</a></span>
           <span id="note-own" hidden>Your numbers now, same formulas as case VC-05.</span>
         </p>
-        <p class="small mt-3">This page runs four formulas. The desktop app runs the full check, with damage and knowledge reductions, and writes the report.</p>
+        <p class="small mt-3">This page runs four formulas. The desktop app runs the full check on your drawing and writes the report.</p>
       </div>
       <div class="out"></div>
     </div>
@@ -122,7 +122,7 @@
         <h3 class="h2" style="font-size:clamp(1.6rem,3.2vw,2.25rem)">Two reductions, kept apart</h3>
         <p class="prose-w mt-4">What you observed and how well you know the material are different questions. The damage factor multiplies capacity for the condition you found: 1.00 sound, 0.90 minor, 0.75 moderate, 0.50 severe. The confidence factor divides strength by how much you tested: 1.35, 1.20 or 1.00 for knowledge levels KL1 to KL3.</p>
         <p class="eq mt-5" style="font-size:1.1875rem">moderate damage at KL2: &nbsp; 0.75 / 1.20 = 0.625 of the tested strength</p>
-        <p class="prose-w mt-4">A single lumped "0.7" would be 12% too generous here. Both factors are printed per element in every report. <a href="writing/2026-08-two-reductions.html">Read the method note</a></p>
+        <p class="prose-w mt-4">A single lumped "0.7" would be 12% too generous here. The calculation engine carries both factors. The Atelier app does not offer them on screen yet, and its report says so. <a href="writing/2026-08-two-reductions.html">Read the method note</a></p>
       </div>
       <div class="out pt-12"><span class="result-box">0.625</span><p class="small mt-2">combined factor, moderate damage at KL2</p></div>
     </div>
@@ -185,7 +185,7 @@
             <tr><td>Imported pine</td><td>10</td><td>500</td><td>10</td><td>1.2</td><td>EN 338 C22</td></tr>
             <tr><td>Oak</td><td>12</td><td>720</td><td>12</td><td>1.5</td><td>EN 338 D30</td></tr>
           </tbody></table></div>
-        <p class="prose-w small mt-3">Athel, palm and acacia have no EN 338 strength class. Under the Eurocode profile the app holds them at knowledge level KL1 until site tests replace the derived values.</p>
+        <p class="prose-w small mt-3">Athel, palm and acacia have no EN 338 strength class. Under the engine's Eurocode profile, not yet offered in the Atelier app, they are held at knowledge level KL1 until site tests replace the derived values.</p>
       </div>
       <div class="out"></div>
     </div>
@@ -216,16 +216,16 @@
     <div class="row"><div class="ref pad-t">Exported by the app, unedited</div>
       <div class="calc pad-t pad-b">
         <h2 class="h2">The report an engineer hands over</h2>
-        <p class="prose-w mt-5">From an anonymised scenario: a damaged adobe house under seismic load. One element fails, and the report says so, with the strengthening it would take.</p>
+        <p class="prose-w mt-5">A sample house drawn in the app: two rooms in adobe under an earth roof, with wind and earthquake. Three walls need review, and the report puts them first. The checks are informational, not a structural approval.</p>
         <figure class="mt-8">
-          <div class="print"><video controls muted playsinline preload="metadata" poster="assets/demo-poster.jpg" aria-label="45-second silent demo: a full-building check with one failing element and its strengthening recommendations"><source src="assets/demo.mp4" type="video/mp4"></video></div>
-          <figcaption>45 seconds, silent. A full building checked, one honest fail, and the strengthening advice that follows.</figcaption>
+          <div class="print"><video controls muted playsinline preload="metadata" poster="assets/demo-poster.jpg" aria-label="37-second silent demo: the calculation report of a small adobe house, with three walls that need review"><source src="assets/demo.mp4" type="video/mp4"></video></div>
+          <figcaption>37 seconds, silent. The report of a small adobe house, and the record behind the checks.</figcaption>
         </figure>
         <div class="grid gap-8 mt-10 sm:grid-cols-2">
-          <figure><div class="print"><img src="assets/shot-summary.png" width="1055" height="630" loading="lazy" alt="Report page: project information and a design summary table with demand-to-capacity ratios"></div>
-            <figcaption>Design summary: every element, its governing check, ratio and verdict.</figcaption></figure>
-          <figure><div class="print print-crop"><img src="assets/shot-wall.png" width="1055" height="1530" loading="lazy" alt="Report page: wall results for slenderness, axial load, in-plane shear and overturning, with heritage clauses cited"></div>
-            <figcaption>Wall detail: slenderness, axial, in-plane shear and overturning, each with its clause.</figcaption></figure>
+          <figure><div class="print"><img src="assets/shot-summary.png" width="1208" height="1563" loading="lazy" alt="Report page: summary of the drawn building and the result of each part, the ones that need review first"></div>
+            <figcaption>Summary: every drawn part, its result, highest ratio and deciding check.</figcaption></figure>
+          <figure><div class="print print-crop"><img src="assets/shot-wall.png" width="1207" height="1359" loading="lazy" alt="Report page: one wall in full, with its checks for slenderness, compression, shear and overturning and the values behind them"></div>
+            <figcaption>One wall in full: slenderness, compression, shear and overturning, with the values behind them.</figcaption></figure>
         </div>
       </div><div class="out pad-t"></div></div>
   </section>
@@ -236,7 +236,7 @@
         <h2 class="h2">Checked before it is sold</h2>
         <p class="prose-w mt-5">Nobody should trust structural software on faith. Each check is compared with an independent hand calculation or a published worked example, then pinned as an automated test. The full manual ships with the product.</p>
       </div>
-      <div class="out pad-t pb-10"><span class="result-box">29</span><p class="small mt-2 mb-6">verification cases</p><span class="result-box">780+</span><p class="small mt-2">automated tests on every build</p></div></div>
+      <div class="out pad-t pb-10"><span class="result-box">31</span><p class="small mt-2 mb-6">verification cases</p><span class="result-box">1000+</span><p class="small mt-2">automated tests on every build</p></div></div>
 
     <div class="row elem">
       <div class="ref">Against published sources</div>
@@ -255,9 +255,9 @@
     <div class="row elem">
       <div class="ref">The checker's list</div>
       <div class="calc pad-b">
-        <h3 class="h3">Nine defects the manual has found so far</h3>
+        <h3 class="h3">Ten defects the manual has found so far</h3>
         <p class="prose-w small mt-1 mb-4">Each was fixed and pinned so it cannot come back. We publish them because a manual that never finds anything is not checking.</p>
-        <div class="found"><span class="vc">VC-03</span><span>Adobe face bending read N·m as kN·m, 1000 times too high. <span class="fix">units fixed</span></span></div><div class="found"><span class="vc">VC-04</span><span>Pad footing pressure 1000 times too high; that branch had never been run with numbers. <span class="fix">units fixed</span></span></div><div class="found"><span class="vc">VC-05</span><span>Reported maximum utilization left out long-term deflection. <span class="fix">creep included</span></span></div><div class="found"><span class="vc">VC-05</span><span>Shear allowable left out the load duration factor, 11% too high. <span class="fix">C<sub>D</sub> applied</span></span></div><div class="found"><span class="vc">VC-06</span><span>Column stability factor forced to 1.0 for stocky columns, about 4% unsafe. <span class="fix">formula restored</span></span></div><div class="found"><span class="vc">VC-15</span><span>Eurocode 5 crack factor k<sub>cr</sub> = 0.67 missing; shear understated 1.49 times. Caught by the Swedish Wood textbook example. <span class="fix">k<sub>cr</sub> added</span></span></div><div class="found"><span class="vc">VC-18</span><span>Roof build-up counted the structural layer twice. <span class="fix">counted once</span></span></div><div class="found"><span class="vc">VC-21</span><span>Bundled main beam applied no adjustment factors, allowables 11% high. <span class="fix">factors applied</span></span></div><div class="found"><span class="vc">Library</span><span>HEA200 section modulus had two digits swapped, 368.5 for 388.6 cm³. <span class="fix">table corrected</span></span></div>
+        <div class="found"><span class="vc">VC-03</span><span>Adobe face bending read N·m as kN·m, 1000 times too high. <span class="fix">units fixed</span></span></div><div class="found"><span class="vc">VC-04</span><span>Pad footing pressure 1000 times too high; that branch had never been run with numbers. <span class="fix">units fixed</span></span></div><div class="found"><span class="vc">VC-05</span><span>Reported maximum utilization left out long-term deflection. <span class="fix">creep included</span></span></div><div class="found"><span class="vc">VC-05</span><span>Shear allowable left out the load duration factor, 11% too high. <span class="fix">C<sub>D</sub> applied</span></span></div><div class="found"><span class="vc">VC-06</span><span>Column stability factor forced to 1.0 for stocky columns, about 4% unsafe. <span class="fix">formula restored</span></span></div><div class="found"><span class="vc">VC-06</span><span>Column buckling used the mean stiffness, the round diameter and theoretical end fixity. Capacity was 12% too high for a stocky column, more for a slender one. <span class="fix">NDS design values used</span></span></div><div class="found"><span class="vc">VC-15</span><span>Eurocode 5 crack factor k<sub>cr</sub> = 0.67 missing; shear understated 1.49 times. Caught by the Swedish Wood textbook example. <span class="fix">k<sub>cr</sub> added</span></span></div><div class="found"><span class="vc">VC-18</span><span>Roof build-up counted the structural layer twice. <span class="fix">counted once</span></span></div><div class="found"><span class="vc">VC-21</span><span>Bundled main beam applied no adjustment factors, allowables 11% high. <span class="fix">factors applied</span></span></div><div class="found"><span class="vc">Library</span><span>HEA200 section modulus had two digits swapped, 368.5 for 388.6 cm³. <span class="fix">table corrected</span></span></div>
         <p class="mt-8"><a class="btn btn-line" href="verification/index.html">Browse the Verification Manual</a></p>
       </div><div class="out"></div></div>
   </section>

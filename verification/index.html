@@ -95,7 +95,7 @@ code change can silently break the result.</p>
 <td>VC-06</td>
 <td><a href="VC-06_tapered_palm_column.html">Tapered palm-trunk column — CP stability + small-end check (NDS 3.7)</a></td>
 <td><code>modules.columns</code></td>
-<td>✅ (found + fixed an unconservative CP = 1.0 shortcut)</td>
+<td>✅ (found + fixed an unconservative CP = 1.0 shortcut; corrected again 2026-12-22, see VC-32)</td>
 </tr>
 <tr>
 <td>VC-07</td>
@@ -234,6 +234,18 @@ code change can silently break the result.</p>
 <td><a href="VC-30_steel_beam_1_4d.html">Steel main beam under a heavy wall: 1.4D governs</a></td>
 <td><code>analysis.steel</code>, <code>modules.roofs</code></td>
 <td>✅</td>
+</tr>
+<tr>
+<td>VC-31</td>
+<td><a href="VC-31_main_beam_long_term.html">Bundled timber main beam: long-term deflection, load duration, seat</a></td>
+<td><code>analysis.timber</code></td>
+<td>✅</td>
+</tr>
+<tr>
+<td>VC-32</td>
+<td><a href="VC-32_slender_timber_column.html">Slender round timber column with bending (NDS 3.7, 3.9.2)</a></td>
+<td><code>modules.columns</code></td>
+<td>✅ (found + fixed five errors on the unsafe side)</td>
 </tr>
 </tbody>
 </table>

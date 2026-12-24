@@ -45,31 +45,49 @@ blockquote{border-left:3px solid var(--brick);margin:1em 0;
 <h1>VC-28 — Timber Column: Load Duration Factor and Dead Load Alone</h1>
 <p><strong>Module:</strong> <code>vernastruct.modules.columns.service.ColumnDesignService</code> (timber path)
 <strong>Code basis:</strong> NDS 2018 §2.3.2 and Appendix B (load duration), Table 2.3.2
-(permanent load C_D = 0.9), §3.7.1 (C_P; F_c* carries C_D), §3.9.2 (combined,
-existing linear form). Clause numbers are from memory: confirm against the
+(permanent load C_D = 0.9), §3.7.1 (C_P; F_c<em> carries C_D), §3.7.3 (round
+column as the square of the same area), Appendix D Eq. D-4 (E_min), §3.9.2
+Eq. 3.9-3 (combined). Clause numbers are from memory: confirm against the
 printed NDS before publishing.
-<strong>Status:</strong> ✅ PASS — software matches hand calculation to 5 significant figures.
-Hand calculation by an independent review (Claude Fable, 2026-12-21).
-<strong>New in v7.7.0:</strong> before, the timber column used no C_D (as if 1.0) and
-ignored the separate live-load field. This column passed in v7.6.0 (0.942)
-and fails in v7.7.0 (1.042) with the default C_D = 0.9.</p>
+</em><em>Status:</em><em> ✅ PASS — software matches hand calculation to 5 significant figures.
+First hand calculation by an independent review (Claude Fable, 2026-12-21);
+re-issued 2026-12-25 for 7.8.0, hand calculation redone below.
+</em><em>History of this column:</em>* 7.6.0 used no C_D and ignored the separate
+live-load field (0.942, passed). 7.7.0 added C_D = 0.9 and the dead-alone case
+(1.042, failed). 7.8.0 corrects the buckling stress (E_min, and the square of
+the same area), and the combined check: every part below now fails.</p>
 <hr>
 <h2>1. Problem statement</h2>
 <p>Straight athel column Ø200 (<code>athel_traditional</code>: E 7.5 GPa, F_b 7.0 MPa,
 F_c ≈ 0.7·F_b), H = 3.00 m, pinned-pinned, new, no damage, KL3.
 Dead 12.0 t, live 2.2 t. The columns module uses 9.81 for t → kN.</p>
 <h2>2. Hand calculation</h2>
-<pre><code>A = π·0.200²/4 = 0.0314159 m²        L_e/d = 3.00/0.200 = 15.000
-F_cE = 0.822 · 7500 / 15² = 27.400 MPa         c = 0.8
+<pre><code>A     = π·0.200²/4 = 0.0314159 m²
+side of the square of the same area = 0.200·√π/2 = 0.177245 m
+L_e/d = 3.00/0.177245 = 16.92569
+E_min = 7500·(1 − 1.645·0.25)·1.03/1.66 = 7500·0.365309 = 2739.816 MPa
+F_cE  = 0.822·2739.816/16.92569² = 2252.129/286.4790 = 7.861411 MPa        c = 0.8
 P = 14.2 t      dead share s = 12.0/14.2 = 0.84507
 
-C_D = 0.9:   F_c* = 0.7·7.0·0.9 = 4.410   r = 6.21315   C_P = 0.964549
-             F_c' = 4.25366 MPa   capacity = 4253.66·0.0314159/9.81 = 13.6221 t
-C_D = 1.0:   F_c* = 4.900   r = 5.59184   C_P = 0.960189   F_c' = 4.70492   capacity 15.0672 t
-C_D = 1.15:  F_c* = 5.635   r = 4.86247   C_P = 0.953485   F_c' = 5.37289   capacity 17.2063 t
+C_P = (1 + r)/1.6 − √(((1 + r)/1.6)² − r/0.8),   r = F_cE/F_c*
+
+C_D = 0.9:   F_c* = 0.7·7.0·0.9  = 4.410   r = 1.782633   C_P = 0.846769
+             F_c' = 3.73425 MPa   capacity = 3734.25·0.0314159/9.81 = 11.9587 t
+C_D = 1.0:   F_c* = 4.900          r = 1.604370   C_P = 0.825206
+             F_c' = 4.04351 MPa   capacity = 12.9491 t
+C_D = 1.15:  F_c* = 5.635          r = 1.395104   C_P = 0.791994
+             F_c' = 4.46288 MPa   capacity = 14.2921 t
 </code></pre>
 <p>With C_D above 0.9 the dead load alone is also checked at 0.9; the larger
-ratio governs.</p>
+ratio governs. Dead alone: 12.0 / 11.9587 = 1.00345.</p>
+<p>Part E, moment 0.05 t·m at C_D = 0.9 (NDS 2018 Eq. 3.9-3):</p>
+<pre><code>f_c  = 14.2·9.81/0.0314159/1000 = 4.43412 MPa
+f_b  = 0.05·9.81 / (π·0.200³/32) / 1000 = 0.490500/0.000785398/1000 = 0.62452 MPa
+F_b' = 7.0·0.9 = 6.300 MPa
+(f_c/F_c')²                = (4.43412/3.73425)² = 1.40996
+f_b / [F_b'·(1 − f_c/F_cE)] = 0.62452 / [6.300·(1 − 0.564036)] = 0.22738
+combined                   = 1.6373
+</code></pre>
 <h2>3. Results</h2>
 <table>
 <thead>
@@ -77,6 +95,7 @@ ratio governs.</p>
 <th>Part</th>
 <th>Input</th>
 <th>Expected</th>
+<th>7.7.0 gave</th>
 <th>Software</th>
 </tr>
 </thead>
@@ -84,35 +103,42 @@ ratio governs.</p>
 <tr>
 <td>A (default)</td>
 <td>C_D 0.9</td>
-<td>14.2 / 13.6221 = <strong>1.0424 FAIL</strong> (v7.6.0: 0.94244 PASS)</td>
+<td>14.2 / 11.9587 = <strong>1.1874 FAIL</strong></td>
+<td>1.0424 FAIL</td>
 <td>✅</td>
 </tr>
 <tr>
 <td>B</td>
 <td>C_D 1.0</td>
-<td>D + L 0.94244; dead alone 12.0/13.6221 = 0.88092; <strong>0.94244 PASS</strong></td>
+<td>D + L 14.2/12.9491 = 1.09660; dead alone 1.00345; <strong>1.09660 FAIL</strong></td>
+<td>0.94244 PASS</td>
 <td>✅</td>
 </tr>
 <tr>
 <td>C</td>
 <td>C_D 1.15</td>
-<td>D + L 14.2/17.2063 = 0.82528; dead alone <strong>0.88092 governs, PASS</strong></td>
+<td>D + L 14.2/14.2921 = 0.99356; dead alone <strong>1.00345 governs, FAIL</strong></td>
+<td>0.88092 PASS</td>
 <td>✅</td>
 </tr>
 <tr>
 <td>D</td>
 <td>C_D 1.15, all 14.2 t as dead</td>
-<td>dead alone = <strong>1.0424 FAIL</strong> (= part A, the upper bound)</td>
+<td>dead alone = <strong>1.1874 FAIL</strong> (= part A, the upper bound)</td>
+<td>1.0424 FAIL</td>
 <td>✅</td>
 </tr>
 <tr>
 <td>E</td>
 <td>Part A + moment 0.05 t·m</td>
-<td>f_b = 0.62452 MPa, F_b' = 6.300; combined 1.04242 + 0.09913 = <strong>1.1416</strong></td>
+<td>1.40996 + 0.22738 = <strong>1.6373 FAIL</strong></td>
+<td>1.1416 FAIL (linear sum)</td>
 <td>✅</td>
 </tr>
 </tbody>
 </table>
+<p>Part C is the case this page exists for: at C_D = 1.15 the dead + live case
+alone would pass (0.99356), and the dead load alone at 0.9 fails it (1.00345).</p>
 <p>The ratio is never below the dead + live case at the user's C_D, and never
 above the same column at C_D = 0.9 with the whole load (pinned in a sweep).</p>
 <h2>4. Regression tests</h2>
