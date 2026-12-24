@@ -22,6 +22,7 @@ pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;
   padding:14px 16px;overflow-x:auto}
 pre code{background:none;border:none;padding:0;color:var(--ink)}
 table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.92em}
+@media(max-width:640px){table{display:block;overflow-x:auto}p,li,h1,h2,h3{overflow-wrap:anywhere}}
 th,td{border:1px solid var(--line);padding:7px 10px;text-align:left}
 th{background:var(--panel);color:var(--key)}
 td{color:var(--dim)} td strong{color:var(--ink)}
@@ -48,9 +49,9 @@ blockquote{border-left:3px solid var(--brick);margin:1em 0;
 <strong>Code basis:</strong> NDS 2018 §2.3.2 and Appendix B (load duration; every
 combination is checked with the factor of its shortest load), Table 2.3.2
 (permanent load C_D = 0.9). C_D applies to F_b and F_v, not to E. Clause
-numbers to be confirmed against the printed NDS before publishing.
+numbers have not yet been checked against the printed code.
 <strong>Status:</strong> ✅ PASS — software matches hand calculation to 5 significant figures.
-Hand calculation by an independent review (Claude Fable, 2026-12-21).
+Hand calculation by an independent AI-assisted review (2026-12-21).
 <strong>New in v7.6.0:</strong> before, a user C_D above 0.9 raised both allowables for the
 whole load, and the dead load was never checked alone at 0.9. Part B passed
 in v7.5.0 and fails in v7.6.0.</p>

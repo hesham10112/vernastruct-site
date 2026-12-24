@@ -22,6 +22,7 @@ pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;
   padding:14px 16px;overflow-x:auto}
 pre code{background:none;border:none;padding:0;color:var(--ink)}
 table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.92em}
+@media(max-width:640px){table{display:block;overflow-x:auto}p,li,h1,h2,h3{overflow-wrap:anywhere}}
 th,td{border:1px solid var(--line);padding:7px 10px;text-align:left}
 th{background:var(--panel);color:var(--key)}
 td{color:var(--dim)} td strong{color:var(--ink)}
@@ -356,8 +357,7 @@ small end = (4.0 × 9.81 / 0.0314159 / 1000) / 3.7800 = 1.249048/3.7800 = 0.3304
 </tbody>
 </table>
 <p>The small-end check does not involve buckling, so 7.8.0 leaves it as it was.
-The NDS clause numbers on this page were not all re-read against the printed
-code: confirm them before publishing.</p>
+Some NDS clause numbers on this page have not yet been checked against the printed code.</p>
 <hr><p style="font-size:.85rem">Every case in this manual is pinned as an
 automated regression test that runs on every build — no future change can
 silently break a verified result. © 2026 Hesham Salama.</p>

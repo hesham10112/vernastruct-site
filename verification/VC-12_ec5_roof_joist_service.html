@@ -22,6 +22,7 @@ pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;
   padding:14px 16px;overflow-x:auto}
 pre code{background:none;border:none;padding:0;color:var(--ink)}
 table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.92em}
+@media(max-width:640px){table{display:block;overflow-x:auto}p,li,h1,h2,h3{overflow-wrap:anywhere}}
 th,td{border:1px solid var(--line);padding:7px 10px;text-align:left}
 th{background:var(--panel);color:var(--key)}
 td{color:var(--dim)} td strong{color:var(--ink)}
@@ -50,7 +51,7 @@ blockquote{border-left:3px solid var(--brick);margin:1em 0;
 the full roof workflow: load takeoff (t/m² layers → kN/m line loads, dead/live
 kept separate for 1.35G + 1.5Q), smallest-passing-diameter selection, EN 338
 characteristic strengths from the material library, EN 1998-3 confidence
-factor. Completes the roof half of roadmap task 2.1.
+factor.
 <strong>Status:</strong> ✅ PASS — software matches hand calculation exactly.</p>
 <hr>
 <h2>1. Problem statement</h2>
@@ -173,8 +174,8 @@ the EN 1995-1-1 table.</p>
 <ul>
 <li>The main beam intentionally stays on its existing path under the EC
   profile (AISC 360 LRFD for steel — itself a limit-state format; NDS ASD
-  for bundled timber) and the report says so explicitly. EN 1993 steel is a
-  Phase 2 open decision; a documented boundary beats a half-feature.</li>
+  for bundled timber) and the report says so explicitly. The boundary is
+  documented rather than half covered.</li>
 <li>The EC5 engine itself (k_mod/k_def/k_h tables, formula-level checks) was
   verified in VC-10; this case verifies the <em>integration</em>: unit conversion
   of the load takeoff, dead/live separation, library characteristic data,

@@ -22,6 +22,7 @@ pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;
   padding:14px 16px;overflow-x:auto}
 pre code{background:none;border:none;padding:0;color:var(--ink)}
 table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.92em}
+@media(max-width:640px){table{display:block;overflow-x:auto}p,li,h1,h2,h3{overflow-wrap:anywhere}}
 th,td{border:1px solid var(--line);padding:7px 10px;text-align:left}
 th{background:var(--panel);color:var(--key)}
 td{color:var(--dim)} td strong{color:var(--ink)}
@@ -49,7 +50,7 @@ applies to the part of the load that stays on, not to the short-term part.
 <strong>Status:</strong> ✅ PASS — software matches hand calculation to 4 significant figures.
 <strong>Changed in v7.4 (2026-12-21):</strong> before, creep was applied to the whole service load
 (the upper bound kept by VC-05). The roof service now passes the sustained part (see VC-23).
-Hand calculation by an independent review (Claude Fable, 2026-12-21).</p>
+Hand calculation by an independent AI-assisted review (2026-12-21).</p>
 <hr>
 <h2>1. Problem statement</h2>
 <p>The VC-05 joist with two-thirds of its load sustained.</p>

@@ -22,6 +22,7 @@ pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;
   padding:14px 16px;overflow-x:auto}
 pre code{background:none;border:none;padding:0;color:var(--ink)}
 table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.92em}
+@media(max-width:640px){table{display:block;overflow-x:auto}p,li,h1,h2,h3{overflow-wrap:anywhere}}
 th,td{border:1px solid var(--line);padding:7px 10px;text-align:left}
 th{background:var(--panel);color:var(--key)}
 td{color:var(--dim)} td strong{color:var(--ink)}
@@ -210,8 +211,7 @@ so the pad branch had never been numerically exercised.</p>
 directly); all 73 tests pass and the exact-match comparison above is post-fix.</p>
 <p>Together with VC-03 (walls, 1000× in the opposite direction), this is the
 second units defect caught by the verification library in two consecutive
-cases — hand-calculation cross-checking is doing exactly the job the roadmap
-assigned to it.</p>
+cases. That is what hand-calculation cross-checking is for.</p>
 <hr><p style="font-size:.85rem">Every case in this manual is pinned as an
 automated regression test that runs on every build — no future change can
 silently break a verified result. © 2026 Hesham Salama.</p>

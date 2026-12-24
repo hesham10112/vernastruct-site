@@ -22,6 +22,7 @@ pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;
   padding:14px 16px;overflow-x:auto}
 pre code{background:none;border:none;padding:0;color:var(--ink)}
 table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.92em}
+@media(max-width:640px){table{display:block;overflow-x:auto}p,li,h1,h2,h3{overflow-wrap:anywhere}}
 th,td{border:1px solid var(--line);padding:7px 10px;text-align:left}
 th{background:var(--panel);color:var(--key)}
 td{color:var(--dim)} td strong{color:var(--ink)}
@@ -47,9 +48,9 @@ blockquote{border-left:3px solid var(--brick);margin:1em 0;
 <code>vernastruct.modules.roofs.service.RoofDesignService._design_main</code>
 <strong>Code basis:</strong> ASCE 7-16 §2.3.1 (combination 1: 1.4D; 2: 1.2D + 1.6L),
 AISC 360-16 §B2 (required strength from the governing combination), §F2, §G2
-as before. Clause numbers are from memory: confirm before publishing.
+as before. Clause numbers have not yet been checked against the printed code.
 <strong>Status:</strong> ✅ PASS — software matches hand calculation to 5 significant figures.
-Hand calculation by an independent review (Claude Fable, 2026-12-21).
+Hand calculation by an independent AI-assisted review (2026-12-21).
 <strong>New in v7.7.0:</strong> before, only 1.2D + 1.6L was checked. The program's
 1.2D + 1.6L basis is unchanged; moving it to SBC 301's 1.4D + 1.7L is a
 separate decision for the owner.</p>

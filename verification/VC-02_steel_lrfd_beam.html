@@ -22,6 +22,7 @@ pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;
   padding:14px 16px;overflow-x:auto}
 pre code{background:none;border:none;padding:0;color:var(--ink)}
 table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.92em}
+@media(max-width:640px){table{display:block;overflow-x:auto}p,li,h1,h2,h3{overflow-wrap:anywhere}}
 th,td{border:1px solid var(--line);padding:7px 10px;text-align:left}
 th{background:var(--panel);color:var(--key)}
 td{color:var(--dim)} td strong{color:var(--ink)}
@@ -231,7 +232,7 @@ deflection : 11.2419 / 13.8889 = 0.80942   ← governs
 the expected behaviour for slender IPE sections at L/360, and a useful sanity
 check that serviceability, not strength, controls this configuration.</p>
 <p><strong>Documented limitation:</strong> the module assumes a compact, laterally restrained
-section — no lateral-torsional buckling check (roadmap task 1.5) and no
+section — no lateral-torsional buckling check and no
 web-slenderness classification. The report output states this assumption.</p>
 <h2>4. Reproducing this check</h2>
 <pre><code class="language-python">from vernastruct.core.sections import SteelSection

@@ -22,6 +22,7 @@ pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;
   padding:14px 16px;overflow-x:auto}
 pre code{background:none;border:none;padding:0;color:var(--ink)}
 table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.92em}
+@media(max-width:640px){table{display:block;overflow-x:auto}p,li,h1,h2,h3{overflow-wrap:anywhere}}
 th,td{border:1px solid var(--line);padding:7px 10px;text-align:left}
 th{background:var(--panel);color:var(--key)}
 td{color:var(--dim)} td strong{color:var(--ink)}
@@ -45,8 +46,7 @@ blockquote{border-left:3px solid var(--brick);margin:1em 0;
 <h1>VernaStruct Verification Manual</h1>
 <p>Every design check in VernaStruct is cross-checked here against an independent
 hand calculation. This is the trust document a conservation engineer needs
-before relying on the software — and, per the roadmap, the sales asset that
-gets published on the product website in Phase 2.</p>
+before relying on the software.</p>
 <p>Each case: problem statement → hand calculation → side-by-side comparison
 with the software's output → a pinned automated regression test so no future
 code change can silently break the result.</p>
@@ -254,16 +254,6 @@ creep at these stresses, and the L/360 check on the service load is the whole
 deflection check. The Eurocode steel path needs no permanent-alone case
 (1.35G + 1.5Q is never below 1.35G), and under the Eurocode profile the
 bundled timber main beam runs on the NDS path with the dead-alone check.</p>
-<h2>Adding a new case</h2>
-<ol>
-<li>Pick a check not yet covered (see roadmap Phase 0.5 / 1.6 / 2.2 for the target list).</li>
-<li>Write the hand calculation independently — do not derive it by reading the
-   software's source, or the check proves nothing.</li>
-<li>Run the same inputs through the software and compare to at least 4 significant figures.</li>
-<li>Document as <code>VC-NN_short_name.md</code> following the VC-01 template.</li>
-<li>Pin the exact numbers as a test in <code>tests/test_verification_cases.py</code>.</li>
-<li>Add a row to the table above.</li>
-</ol>
 <hr><p style="font-size:.85rem">Every case in this manual is pinned as an
 automated regression test that runs on every build — no future change can
 silently break a verified result. © 2026 Hesham Salama.</p>

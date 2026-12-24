@@ -22,6 +22,7 @@ pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;
   padding:14px 16px;overflow-x:auto}
 pre code{background:none;border:none;padding:0;color:var(--ink)}
 table{border-collapse:collapse;width:100%;margin:1em 0;font-size:.92em}
+@media(max-width:640px){table{display:block;overflow-x:auto}p,li,h1,h2,h3{overflow-wrap:anywhere}}
 th,td{border:1px solid var(--line);padding:7px 10px;text-align:left}
 th{background:var(--panel);color:var(--key)}
 td{color:var(--dim)} td strong{color:var(--ink)}
@@ -47,10 +48,9 @@ blockquote{border-left:3px solid var(--brick);margin:1em 0;
 <strong>Code basis:</strong> NDS 2018 §2.3.2 and Appendix B (load duration), Table 2.3.2
 (permanent load C_D = 0.9), §3.7.1 (C_P; F_c<em> carries C_D), §3.7.3 (round
 column as the square of the same area), Appendix D Eq. D-4 (E_min), §3.9.2
-Eq. 3.9-3 (combined). Clause numbers are from memory: confirm against the
-printed NDS before publishing.
+Eq. 3.9-3 (combined). Clause numbers have not yet been checked against the printed code.
 </em><em>Status:</em><em> ✅ PASS — software matches hand calculation to 5 significant figures.
-First hand calculation by an independent review (Claude Fable, 2026-12-21);
+First hand calculation by an independent AI-assisted review (2026-12-21);
 re-issued 2026-12-25 for 7.8.0, hand calculation redone below.
 </em><em>History of this column:</em>* 7.6.0 used no C_D and ignored the separate
 live-load field (0.942, passed). 7.7.0 added C_D = 0.9 and the dead-alone case
